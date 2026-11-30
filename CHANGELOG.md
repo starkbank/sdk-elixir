@@ -14,6 +14,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 
 ## [Unreleased]
 ### Added
+- CostCenter resource with create, get, query, page, update and delete functions, and CostCenter.User, CostCenter.Rule, CostCenter.Eligible and CostCenter.Policy sub-resources
 - DynamicBrcode resource
 - Deposit.update() and Deposit.update!() methods
 - CardMethod resource
