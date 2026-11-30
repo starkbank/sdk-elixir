@@ -65,6 +65,7 @@ ExUnit.start(
     # :institution,
     # :webhook,
     # :event,
+    # :cost_center,
     # :workspace,
   ]
 )

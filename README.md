@@ -61,6 +61,7 @@ is as easy as sending a text message to your client!
     - [UtilityPayments](#create-utility-payments): Pay Utility bills (water, light, etc.)
     - [TaxPayments](#create-tax-payments): Pay taxes
     - [PaymentPreviews](#preview-payment-information-before-executing-the-payment): Preview all sorts of payments
+    - [CostCenters](#create-a-costcenter): Manage the cost centers that approve your payment requests
     - [Webhooks](#create-a-webhook-subscription): Configure your webhook endpoints and subscriptions
     - [WebhookEvents](#process-webhook-events): Manage webhook events
     - [WebhookEventAttempts](#query-failed-webhook-event-delivery-attempts-information): Query failed webhook event deliveries
@@ -2315,6 +2316,96 @@ previews = StarkBank.PaymentPreview.create!(
 ```
 
 **Note**: Instead of using PaymentPreview structs, you can also pass each payment request element in map format
+
+## Create a CostCenter
+
+CostCenters group your payment requests. Each one defines who can view and create requests in it,
+the approval rules every request must satisfy before it is paid and an optional policy restricting
+which payment types and receivers are allowed.
+Approving, denying and scheduling payment requests is done exclusively in our website.
+
+```elixir
+center = StarkBank.CostCenter.create!(
+  name: "#marketing",
+  self_approval: false,
+  users: [
+    %StarkBank.CostCenter.User{
+      id: "5656565656565656",
+      type: "member",
+      permissions: ["view", "request", "schedule"]
+    },
+    %StarkBank.CostCenter.User{
+      id: "4545454545454545",
+      type: "member",
+      permissions: ["view"]
+    }
+  ],
+  rules: [
+    %StarkBank.CostCenter.Rule{
+      name: "Default",
+      amount_trigger: 1,
+      approvals_required: 1,
+      eligibles: [
+        %StarkBank.CostCenter.Eligible{id: "4545454545454545", type: "member"}
+      ]
+    }
+  ],
+  policy: %StarkBank.CostCenter.Policy{
+    payment_types: ["transfer", "brcode-payment"],
+    allowed_tax_ids: ["20.018.183/0001-80"]
+  }
+) |> IO.inspect
+```
+
+**Note**: At least one rule must have an amount\_trigger of 1 cent, so that every request activates at least one rule.
+
+**Note**: Instead of using CostCenter.User, CostCenter.Rule, CostCenter.Eligible and CostCenter.Policy structs, you can also pass each element in map format. A policy map must use the API's camelCase string keys (e.g. `%{"paymentTypes" => ["transfer"]}`) or be a Policy struct
+
+
+## Query CostCenters
+
+You can search for cost centers by name, ids or both.
+Search matches may be spread across pages, so avoid the limit parameter when searching:
+
+```elixir
+centers = StarkBank.CostCenter.query!(search: "#marketing")
+
+for center <- centers do
+  center |> IO.inspect
+end
+```
+
+
+## Get a CostCenter
+
+You can get a single cost center by its id:
+
+```elixir
+center = StarkBank.CostCenter.get!("5155165527080960", expand: ["emailBoxes"]) |> IO.inspect
+```
+
+
+## Update a CostCenter
+
+You can update a cost center by its id. The parameters you do not send are kept unchanged,
+but users and rules replace the whole list and a partial policy clears the restrictions it leaves out:
+
+```elixir
+center = StarkBank.CostCenter.update!(
+  "5155165527080960",
+  policy: %StarkBank.CostCenter.Policy{payment_types: ["transfer", "boleto-payment"]}
+) |> IO.inspect
+```
+
+
+## Delete a CostCenter
+
+You can delete a cost center by its id. Its pending payment requests are not canceled, so resolve them first:
+
+```elixir
+center = StarkBank.CostCenter.delete!("5155165527080960") |> IO.inspect
+```
+
 
 ## Create payment requests to be approved by authorized people in a cost center 
 
