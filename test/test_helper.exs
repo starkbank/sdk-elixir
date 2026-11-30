@@ -14,6 +14,10 @@ ExUnit.start(
     # :dict_key,
     # :deposit,
     # :deposit_log,
+    # :fixed_investment,
+    # :fixed_investment_log,
+    # :fixed_investment_position,
+    # :fixed_investment_position_local,
     # :dynamic_brcode,
     # :card_method,
     # :merchant_category,
@@ -70,3 +74,4 @@ ExUnit.start(
 )
 
 Code.require_file("./test/utils/page.exs")
+Code.require_file("./test/utils/fixed_investment_fixture.exs")
