@@ -33,6 +33,7 @@ is as easy as sending a text message to your client!
     - [Invoices](#create-invoices): Reconciled receivables (dynamic PIX QR Codes)
     - [DynamicBrcodes](#create-dynamicbrcodes): Generic dynamic PIX QR Codes
     - [Deposits](#query-deposits): Other cash-ins (static PIX QR Codes, manual PIX, etc)
+    - [FixedInvestments](#create-fixedinvestments): Apply your balance in a CDI-indexed digital fixed income product
     - [CardMethods](#query-cardmethods): Corporate card purchase methods
     - [MerchantCategories](#query-merchantcategories): Merchant categories accepted in CorporateRules
     - [MerchantCountries](#query-merchantcountries): Merchant countries accepted in CorporateRules
@@ -830,6 +831,96 @@ You can get a single log by its id.
 
 ```elixir
 log = StarkBank.Deposit.Log.get!("6610264099127296")
+|> IO.inspect
+```
+
+## Create FixedInvestments
+
+You can apply your account balance in a CDI-indexed digital fixed income product by creating FixedInvestments.
+Investments can only be created on business days, from 10 AM to 4 PM, Brasília time (GMT-3), and the minimum amount is R$ 1,000.00.
+
+```elixir
+investments = StarkBank.FixedInvestment.create!(
+  [
+    %StarkBank.FixedInvestment{
+      amount: 100000,  # R$ 1.000,00
+      type: "deposit",
+      tags: ["reserve"]
+    }
+  ]
+) |> IO.inspect
+```
+
+**Note**: Instead of using FixedInvestment structs, you can also pass each element in map format
+
+## Query FixedInvestments
+
+You can query multiple FixedInvestments according to filters.
+
+```elixir
+for investment <- StarkBank.FixedInvestment.query!(
+  after: "2026-11-01",
+  before: "2026-11-30",
+  status: ["active", "voided"],
+  limit: 10
+) do
+  investment |> IO.inspect
+end
+```
+
+## Get a FixedInvestment
+
+After its creation, information on a FixedInvestment may be retrieved by its id.
+
+```elixir
+investment = StarkBank.FixedInvestment.get!("5747122364219392")
+  |> IO.inspect
+```
+
+## Withdraw from FixedInvestments
+
+You can withdraw from one or more FixedInvestments by setting the amount that remains in each of them. The difference is withdrawn.
+Send 0 to withdraw everything. A partial withdrawal must withdraw at least R$ 1.000,00 and leave at least R$ 1.000,00 in the investment.
+
+```elixir
+investments = StarkBank.FixedInvestment.patch!(
+  [
+    %{id: "5747122364219392", amount: 500000},
+    %{id: "4876029183098880", amount: 0}
+  ]
+) |> IO.inspect
+```
+
+## Get the FixedInvestment position
+
+You can get the consolidated position of your FixedInvestments between two dates. Both `after` and `before` are required.
+
+```elixir
+position = StarkBank.FixedInvestment.position!(
+  after: "2026-11-26",
+  before: "2027-11-26"
+) |> IO.inspect
+```
+
+## Query FixedInvestment logs
+
+Logs are pretty important to understand the life cycle of a FixedInvestment.
+
+```elixir
+logs = StarkBank.FixedInvestment.Log.query!(
+  investment_ids: ["5747122364219392"],
+  limit: 10
+)
+|> Enum.take(10)
+|> IO.inspect
+```
+
+## Get a FixedInvestment log
+
+You can get a single log by its id.
+
+```elixir
+log = StarkBank.FixedInvestment.Log.get!("5188438454173696")
 |> IO.inspect
 ```
 

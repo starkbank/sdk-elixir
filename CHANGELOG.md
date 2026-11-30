@@ -58,6 +58,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - VerifiedAccount resource
 - VerifiedAccount.Log sub-resource
 - VerifiedTransfer resource
+- FixedInvestment resource with create, get, query, page, patch and position functions, FixedInvestment.Log sub-resource and FixedInvestment.Position
 ### Deprecated
 - MerchantSession.purchase function, since card data must be sent directly from the front-end to the Stark Bank API
 ### Removed
@@ -68,6 +69,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - Nested structs inside list fields (CorporateHolder rules and permissions) now serialize instead of raising Protocol.UndefinedError
 - Rest.get_id forwards options other than :user as query parameters, so CorporateHolder.get expand: reaches the API
 - Transfer, Invoice, BrcodePayment and DynamicBrcode :rules now hydrate into Rule structs instead of raw maps (maps are still accepted on input for backwards compatibility)
+- :ssl and :public_key declared in extra_applications, since Elixir 1.15+ no longer loads undeclared OTP applications and every HTTPS request failed with "module :public_key is not available"
 
 ## [2.6.2] - 2021-11-10
 ### Changed
