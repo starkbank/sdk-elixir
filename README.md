@@ -1078,7 +1078,7 @@ request = listen()  # this is the function you made to get the authorization req
 
 {purchase, cache_pid} = StarkBank.CorporatePurchase.parse!(
   content: request.content,
-  signature: request.headers["Digital-Signature"]
+  signature: request.headers["digital-signature"]
 ) |> IO.inspect
 ```
 
@@ -2413,7 +2413,7 @@ response = listen()  # this is the function you made to get the events posted to
 
 {event, cache_pid} = StarkBank.Event.parse!(
   content: response.content,
-  signature: response.headers["Digital-Signature"]
+  signature: response.headers["digital-signature"]
 ) |> IO.inspect
 ```
 
@@ -2426,7 +2426,7 @@ and automatically refresh it if an inconsistency is found between the content, s
 ```elixir
 {event, _cache_pid} = StarkBank.Event.parse!(
   content: response.content,
-  signature: response.headers["Digital-Signature"],
+  signature: response.headers["digital-signature"],
   cache_pid: cache_pid
 ) |> IO.inspect
 ```
