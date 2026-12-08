@@ -413,17 +413,17 @@ defmodule StarkBank.CorporatePurchase do
   end
 
   defp verify_signature(user, content, signature, cache_pid, _counter) do
-    case get_starkbank_public_key(user, cache_pid) do
-      {:ok, public_key} ->
+    case get_starkbank_public_keys(user, cache_pid) do
+      {:ok, public_keys} ->
         {
           :ok,
-          (fn p ->
-             Ecdsa.verify?(
-               content,
-               signature,
-               p |> PublicKey.fromPem!()
-             )
-           end).(public_key)
+          Enum.any?(public_keys, fn p ->
+            Ecdsa.verify?(
+              content,
+              signature,
+              p |> PublicKey.fromPem!()
+            )
+          end)
         }
 
       {:error, errors} ->
@@ -431,30 +431,30 @@ defmodule StarkBank.CorporatePurchase do
     end
   end
 
-  defp get_starkbank_public_key(user, cache_pid) do
-    get_public_key(cache_pid) |> fill_public_key(user, cache_pid)
+  defp get_starkbank_public_keys(user, cache_pid) do
+    get_public_key(cache_pid) |> fill_public_keys(user, cache_pid)
   end
 
-  defp fill_public_key(public_key, user, cache_pid) when is_nil(public_key) do
-    case Request.fetch(:get, "public-key", query: %{limit: 1}, user: user) do
-      {:ok, response} -> {:ok, response |> extract_public_key(cache_pid)}
+  # Only the newest key is cached: an older key is trusted only while a fresh /public-key still lists it.
+  defp fill_public_keys(public_key, user, cache_pid) when is_nil(public_key) do
+    case Request.fetch(:get, "public-key", query: %{limit: 10}, user: user) do
+      {:ok, response} -> {:ok, response |> extract_public_keys(cache_pid)}
       {:error, errors} -> {:error, errors}
     end
   end
 
-  defp fill_public_key(public_key, _user, _cache_pid) do
-    {:ok, public_key}
+  defp fill_public_keys(public_key, _user, _cache_pid) do
+    {:ok, [public_key]}
   end
 
-  defp extract_public_key(response, cache_pid) do
-    public_key =
+  defp extract_public_keys(response, cache_pid) do
+    public_keys =
       JSON.decode!(response)["publicKeys"]
-      |> hd
-      |> (fn x -> x["content"] end).()
+      |> Enum.map(fn x -> x["content"] end)
 
-    update_public_key(cache_pid, public_key)
+    update_public_key(cache_pid, List.first(public_keys))
 
-    public_key
+    public_keys
   end
 
   defp get_public_key(cache_pid) do
