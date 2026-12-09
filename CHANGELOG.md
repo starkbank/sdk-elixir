@@ -14,6 +14,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 
 ## [Unreleased]
 ### Added
+- PublicKey resource with query, query!, page and page! functions
 - DynamicBrcode resource
 - Deposit.update() and Deposit.update!() methods
 - CardMethod resource
@@ -68,6 +69,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - Nested structs inside list fields (CorporateHolder rules and permissions) now serialize instead of raising Protocol.UndefinedError
 - Rest.get_id forwards options other than :user as query parameters, so CorporateHolder.get expand: reaches the API
 - Transfer, Invoice, BrcodePayment and DynamicBrcode :rules now hydrate into Rule structs instead of raw maps (maps are still accepted on input for backwards compatibility)
+- :ssl and :public_key declared in extra_applications, so HTTPS requests work on Elixir 1.15+, which prunes undeclared OTP applications from the code path
 
 ## [2.6.2] - 2021-11-10
 ### Changed
