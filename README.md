@@ -64,6 +64,7 @@ is as easy as sending a text message to your client!
     - [Webhooks](#create-a-webhook-subscription): Configure your webhook endpoints and subscriptions
     - [WebhookEvents](#process-webhook-events): Manage webhook events
     - [WebhookEventAttempts](#query-failed-webhook-event-delivery-attempts-information): Query failed webhook event deliveries
+    - [PublicKeys](#query-stark-bank-public-keys): Public keys used by Stark Bank to sign its responses
     - [Workspaces](#create-a-new-workspace): Manage your accounts
 - [Handling errors](#handling-errors)
 - [Help and Feedback](#help-and-feedback)
@@ -2499,6 +2500,14 @@ To retrieve information on a single attempt, use the following function:
 ```elixir
 attempt = StarkBank::Event::Attempt.get("1616161616161616")
   |> IO.inspect
+```
+
+## Query Stark Bank public keys
+
+You can query the public keys Stark Bank uses to sign its responses, such as webhook messages. They are ordered from newest to oldest, and the most recent one is the key currently in use by the API.
+
+```elixir
+public_keys = StarkBank.PublicKey.query!(limit: 1) |> Enum.to_list() |> IO.inspect
 ```
 
 ## Create a new Workspace
