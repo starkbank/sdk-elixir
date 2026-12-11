@@ -5,7 +5,7 @@ defmodule StarkBank.MixProject do
     [
       app: :starkbank,
       name: :starkbank,
-      version: "2.6.2",
+      version: "2.7.0",
       homepage_url: "https://starkbank.com",
       source_url: "https://github.com/starkbank/sdk-elixir",
       description: description(),
