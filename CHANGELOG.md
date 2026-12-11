@@ -70,6 +70,11 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - Rest.get_id forwards options other than :user as query parameters, so CorporateHolder.get expand: reaches the API
 - Transfer, Invoice, BrcodePayment and DynamicBrcode :rules now hydrate into Rule structs instead of raw maps (maps are still accepted on input for backwards compatibility)
 - :ssl and :public_key declared in extra_applications, so HTTPS requests work on Elixir 1.15+, which prunes undeclared OTP applications from the code path
+- Event.parse and CorporatePurchase.parse crashing on a malformed signature or on a listed public key they cannot read (wrong structure, RSA, Ed25519, an enormous EC point): a malformed signature (nil included) returns invalidSignature without any request, and the key is skipped
+- an unexpected /public-key response with status 200 returns an unknownError with a fixed message and no response body; a failed request keeps the cached key, and a list with no usable key empties it
+- the cache Agent that Event.parse and CorporatePurchase.parse start without a cache_pid is now stopped when the verification fails or raises
+### Changed
+- Event.parse and CorporatePurchase.parse verification tries the cached Stark public key first, then fetches up to 10 keys (limit=10) in at most one request and tries each of them. Only the first usable key of the list is cached, so a key the API no longer lists keeps verifying from the cache until a verification fails and the list is fetched again
 
 ## [2.6.2] - 2021-11-10
 ### Changed
