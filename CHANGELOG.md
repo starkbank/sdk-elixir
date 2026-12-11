@@ -13,6 +13,8 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 
 
 ## [Unreleased]
+
+## [2.7.0] - 2026-12-11
 ### Added
 - PublicKey resource with query, query!, page and page! functions
 - DynamicBrcode resource
