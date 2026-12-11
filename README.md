@@ -1078,7 +1078,7 @@ request = listen()  # this is the function you made to get the authorization req
 
 {purchase, cache_pid} = StarkBank.CorporatePurchase.parse!(
   content: request.content,
-  signature: request.headers["Digital-Signature"]
+  signature: request.headers["digital-signature"]  # Plug delivers header names in lowercase
 ) |> IO.inspect
 ```
 
@@ -2408,12 +2408,19 @@ It's easy to process events that have arrived in your webhook. Remember to pass 
 signature header so the SDK can make sure it's really StarkBank that has sent you
 the event.
 
+In the HTTP/2 protocol, header names always arrive in lowercase
+(RFC 9113 §8.2.1). Therefore, the signature header appears as
+`digital-signature` instead of `Digital-Signature`. When looking it up, do not
+distinguish between uppercase and lowercase letters, as in the example below;
+otherwise, your endpoint may reject valid events for considering the signature
+missing.
+
 ```elixir
 response = listen()  # this is the function you made to get the events posted to your webhook
 
 {event, cache_pid} = StarkBank.Event.parse!(
   content: response.content,
-  signature: response.headers["Digital-Signature"]
+  signature: response.headers["digital-signature"]  # Plug delivers header names in lowercase
 ) |> IO.inspect
 ```
 
@@ -2426,7 +2433,7 @@ and automatically refresh it if an inconsistency is found between the content, s
 ```elixir
 {event, _cache_pid} = StarkBank.Event.parse!(
   content: response.content,
-  signature: response.headers["Digital-Signature"],
+  signature: response.headers["digital-signature"],  # Plug delivers header names in lowercase
   cache_pid: cache_pid
 ) |> IO.inspect
 ```
