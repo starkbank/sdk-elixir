@@ -96,7 +96,7 @@ To install the package with mix, add this to your deps and run `mix deps.get`:
 ```elixir
 def deps do
   [
-    {:starkbank, "~> 2.7.0"}
+    {:starkbank, "~> 2.7.1"}
   ]
 end
 ```
