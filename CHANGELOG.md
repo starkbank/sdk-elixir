@@ -13,6 +13,9 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 
 
 ## [Unreleased]
+### Added
+- BoletoCustomer resource with get, get!, query, query!, page and page! functions
+- BoletoLink resource with create and create! functions
 
 ## [2.7.1] - 2026-12-14
 ### Fixed
