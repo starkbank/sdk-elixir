@@ -6,12 +6,10 @@ defmodule StarkBank.BoletoCustomer do
   alias StarkBank.Error
 
   @moduledoc """
-  Groups BoletoCustomer related functions. A BoletoCustomer is the payer of your Boletos, one per tax ID in your Workspace. Every new Boleto for a tax ID updates the name and address of its BoletoCustomer. Use its id to create a BoletoLink.
+  Groups BoletoCustomer related functions. The payer of your Boletos. A BoletoCustomer is created with the first Boleto issued to a tax ID and updated with the name and address of the next Boletos issued to it. Use its id to create a BoletoLink.
   """
 
   @doc """
-  The BoletoCustomer is read-only: it is created by the Stark Bank API when you create a Boleto.
-
   ## Attributes (return-only):
     - `:id` [string]: unique id of the customer. ex: "5656565656565656"
     - `:name` [string]: payer full name. ex: "Anthony Edward Stark"
@@ -20,6 +18,7 @@ defmodule StarkBank.BoletoCustomer do
     - `:phone` [string]: payer phone. ex: "+5511999999999"
     - `:tags` [list of strings]: list of strings for tagging
     - `:address` [map]: payer address, with the string keys "streetLine1", "streetLine2", "district", "city", "zipCode" and "stateCode"
+    - `:charge_count` [map]: number of Boletos of this customer. Keys: "pending" and "overdue". ex: %{"pending" => 2, "overdue" => 1}
   """
   defstruct [
     :id,
@@ -28,7 +27,8 @@ defmodule StarkBank.BoletoCustomer do
     :email,
     :phone,
     :tags,
-    :address
+    :address,
+    :charge_count
   ]
 
   @type t() :: %__MODULE__{}
@@ -158,7 +158,8 @@ defmodule StarkBank.BoletoCustomer do
       email: json[:email],
       phone: json[:phone],
       tags: json[:tags],
-      address: json[:address]
+      address: json[:address],
+      charge_count: json[:charge_count]
     }
   end
 end

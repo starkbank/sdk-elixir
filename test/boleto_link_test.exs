@@ -42,7 +42,6 @@ defmodule StarkBankTest.BoletoLink do
   end
 
   defp customer_id() do
-    tax_id = StarkBank.Boleto.create!([StarkBankTest.Boleto.example_boleto()]) |> hd() |> Map.get(:tax_id)
-    StarkBank.BoletoCustomer.query!(tax_id: tax_id, limit: 1) |> Enum.take(1) |> hd() |> Map.get(:id)
+    StarkBank.BoletoCustomer.query!(limit: 1) |> Enum.take(1) |> hd() |> Map.get(:id)
   end
 end

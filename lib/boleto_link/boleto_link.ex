@@ -16,7 +16,7 @@ defmodule StarkBank.BoletoLink do
 
   ## Attributes (return-only):
     - `:id` [string]: unique id of the link, 32 lowercase hex characters. ex: "0a1b2c3d4e5f60718293a4b5c6d7e8f9"
-    - `:url` [string]: URL of the payer page. ex: "https://example.com/boletolink/0a1b2c3d4e5f60718293a4b5c6d7e8f9"
+    - `:url` [string]: URL of the payer page. ex: "https://my-workspace.sandbox.starkbank.com/boletolink/0a1b2c3d4e5f60718293a4b5c6d7e8f9"
   """
   defstruct [
     :id,
@@ -63,7 +63,7 @@ defmodule StarkBank.BoletoLink do
     end
   end
 
-  # The API rejects a null or empty emails key, so it is left out.
+  # The emails key is left out when no email is given.
   @doc false
   def payload(customer_id, emails) when emails in [nil, []] do
     %{customerId: customer_id}

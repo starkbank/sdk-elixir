@@ -1919,8 +1919,8 @@ log = StarkBank.BoletoHolmes.Log.get!("5391671273455616")
 
 ## Query boleto customers
 
-A boleto customer is the payer of your boletos, one per tax ID. Every new boleto for a tax ID updates the
-name and address of its customer. You can search for customers using filters.
+A boleto customer is the payer of your boletos. A boleto customer is created with the first boleto issued to a
+tax ID and updated with the name and address of the next boletos issued to it. You can search for customers using filters.
 
 ```elixir
 for customer <- StarkBank.BoletoCustomer.query!(
