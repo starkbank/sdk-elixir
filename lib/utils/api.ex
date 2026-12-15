@@ -76,6 +76,7 @@ defmodule StarkBank.Utils.API do
     resource_name
     |> Case.camel_to_kebab()
     |> String.replace("-log", "/log")
+    |> String.replace("boleto-customer", "boleto/customer")
     |> String.replace("-attempt", "/attempt")
   end
 

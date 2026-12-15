@@ -56,6 +56,8 @@ is as easy as sending a text message to your client!
     - [VerifiedTransfers](#create-verifiedtransfers): Transfer to a VerifiedAccount
     - [Boletos](#create-boletos): Boleto receivables
     - [BoletoHolmes](#investigate-a-boleto): Boleto receivables investigator
+    - [BoletoCustomers](#get-a-boleto-customer): Payers of your Boletos
+    - [BoletoLinks](#create-a-boleto-link): Page where a payer sees all of their Boletos
     - [BrcodePayments](#pay-a-br-code): Pay Pix QR Codes
     - [BoletoPayments](#pay-a-boleto): Pay Boletos
     - [UtilityPayments](#create-utility-payments): Pay Utility bills (water, light, etc.)
@@ -1912,6 +1914,43 @@ You can also get a boleto holmes log by specifying its id.
 
 ```elixir
 log = StarkBank.BoletoHolmes.Log.get!("5391671273455616")
+  |> IO.inspect
+```
+
+## Query boleto customers
+
+A boleto customer is the payer of your boletos. A boleto customer is created with the first boleto issued to a
+tax ID and updated with the name and address of the next boletos issued to it. You can search for customers using filters.
+
+```elixir
+for customer <- StarkBank.BoletoCustomer.query!(
+  tax_id: "012.345.678-90",
+  limit: 10
+) do
+  customer |> IO.inspect
+end
+```
+
+## Get a boleto customer
+
+To get a single customer by its id, run:
+
+```elixir
+customer = StarkBank.BoletoCustomer.get!("5656565656565656")
+  |> IO.inspect
+```
+
+## Create a boleto link
+
+A boleto link is the page where a payer sees every boleto of that payer. It never expires and cannot be revoked,
+so send it only to the payer. Calling it again for the same customer returns the same link. When you pass
+emails, the link is sent to each address every time you call it.
+
+```elixir
+link = StarkBank.BoletoLink.create!(
+  "5656565656565656",
+  emails: ["tony@starkindustries.com"]
+)
   |> IO.inspect
 ```
 
