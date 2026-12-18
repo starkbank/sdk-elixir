@@ -13,6 +13,8 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 
 
 ## [Unreleased]
+
+## [2.9.0] - 2026-12-18
 ### Changed
 - starkbank-ecdsa library version to 2.0.0 (P-256 and P-384 support, hedged RFC 6979 nonces and low-S signatures)
 
