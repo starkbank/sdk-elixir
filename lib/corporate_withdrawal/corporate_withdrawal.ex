@@ -4,6 +4,7 @@ defmodule StarkBank.CorporateWithdrawal do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -51,12 +52,12 @@ defmodule StarkBank.CorporateWithdrawal do
     - `withdrawal` [CorporateWithdrawal struct]: CorporateWithdrawal struct to be created in the API.
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - CorporateWithdrawal struct with updated attributes
   """
-  @spec create(CorporateWithdrawal.t() | map, user: Project.t() | Organization.t() | nil) ::
+  @spec create(CorporateWithdrawal.t() | map, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, CorporateWithdrawal.t()} | {:error, [Error.t()]}
   def create(withdrawal, options \\ []) do
     Rest.post_single(resource(), withdrawal, options)
@@ -65,7 +66,7 @@ defmodule StarkBank.CorporateWithdrawal do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!(CorporateWithdrawal.t() | map, user: Project.t() | Organization.t() | nil) :: CorporateWithdrawal.t()
+  @spec create!(CorporateWithdrawal.t() | map, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CorporateWithdrawal.t()
   def create!(withdrawal, options \\ []) do
     Rest.post_single!(resource(), withdrawal, options)
   end
@@ -77,12 +78,12 @@ defmodule StarkBank.CorporateWithdrawal do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - CorporateWithdrawal struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, CorporateWithdrawal.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -91,7 +92,7 @@ defmodule StarkBank.CorporateWithdrawal do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: CorporateWithdrawal.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CorporateWithdrawal.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -105,7 +106,7 @@ defmodule StarkBank.CorporateWithdrawal do
     - `:after` [Date or string, default nil]: date filter for structs created only after specified date. ex: ~D[2020-03-25]
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of CorporateWithdrawal structs with updated attributes
@@ -116,7 +117,7 @@ defmodule StarkBank.CorporateWithdrawal do
           after: Date.t() | binary,
           before: Date.t() | binary,
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [CorporateWithdrawal.t()]}}
            | {:error, [Error.t()]}
@@ -137,7 +138,7 @@ defmodule StarkBank.CorporateWithdrawal do
           after: Date.t() | binary,
           before: Date.t() | binary,
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [CorporateWithdrawal.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -155,7 +156,7 @@ defmodule StarkBank.CorporateWithdrawal do
     - `:after` [Date or string, default nil]: date filter for structs created only after specified date. ex: ~D[2020-03-25]
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of CorporateWithdrawal structs with updated attributes and cursor to retrieve the next page of CorporateWithdrawal objects
@@ -167,7 +168,7 @@ defmodule StarkBank.CorporateWithdrawal do
           after: Date.t() | binary,
           before: Date.t() | binary,
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {:ok, {binary, [CorporateWithdrawal.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -184,7 +185,7 @@ defmodule StarkBank.CorporateWithdrawal do
           after: Date.t() | binary,
           before: Date.t() | binary,
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           [CorporateWithdrawal.t()]
   def page!(options \\ []) do

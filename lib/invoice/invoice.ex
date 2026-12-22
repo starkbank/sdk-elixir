@@ -4,6 +4,7 @@ defmodule StarkBank.Invoice do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
   alias StarkBank.Invoice.Payment
   alias StarkBank.Invoice.Rule
@@ -92,12 +93,12 @@ defmodule StarkBank.Invoice do
     - `invoices` [list of Invoice structs]: list of Invoice structs to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of Invoice structs with updated attributes
   """
-  @spec create([Invoice.t() | map()], user: Project.t() | Organization.t() | nil) ::
+  @spec create([Invoice.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [Invoice.t()]} | {:error, [Error.t()]}
   def create(invoices, options \\ []) do
     Rest.post(
@@ -110,7 +111,7 @@ defmodule StarkBank.Invoice do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!([Invoice.t() | map()], user: Project.t() | Organization.t() | nil) :: any
+  @spec create!([Invoice.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: any
   def create!(invoices, options \\ []) do
     Rest.post!(
       resource(),
@@ -126,12 +127,12 @@ defmodule StarkBank.Invoice do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Invoice struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) :: {:ok, Invoice.t()} | {:error, [%Error{}]}
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, Invoice.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
   end
@@ -139,7 +140,7 @@ defmodule StarkBank.Invoice do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: Invoice.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Invoice.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -152,12 +153,12 @@ defmodule StarkBank.Invoice do
 
   ## Options:
     - `:size` [integer, default 7]: number of pixels in each "box" of the QR code. Minimum = 1, maximum = 50.
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Invoice QR Code png file content
   """
-  @spec qrcode(binary, user: Project.t() | Organization.t() | nil) :: {:ok, binary} | {:error, [%Error{}]}
+  @spec qrcode(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, binary} | {:error, [%Error{}]}
   def qrcode(id, options \\ []) do
     Rest.get_content(resource(), id, "qrcode", options |> Keyword.delete(:user), options[:user])
   end
@@ -165,7 +166,7 @@ defmodule StarkBank.Invoice do
   @doc """
   Same as qrcode(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec qrcode!(binary, user: Project.t() | Organization.t() | nil) :: binary
+  @spec qrcode!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: binary
   def qrcode!(id, options \\ []) do
     Rest.get_content!(resource(), id, "qrcode", options |> Keyword.delete(:user), options[:user])
   end
@@ -177,12 +178,12 @@ defmodule StarkBank.Invoice do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Invoice pdf file content
   """
-  @spec pdf(binary, user: Project.t() | Organization.t() | nil) :: {:ok, binary} | {:error, [%Error{}]}
+  @spec pdf(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, binary} | {:error, [%Error{}]}
   def pdf(id, options \\ []) do
     Rest.get_content(resource(), id, "pdf", options |> Keyword.delete(:user), options[:user])
   end
@@ -190,7 +191,7 @@ defmodule StarkBank.Invoice do
   @doc """
   Same as pdf(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec pdf!(binary, user: Project.t() | Organization.t() | nil) :: binary
+  @spec pdf!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: binary
   def pdf!(id, options \\ []) do
     Rest.get_content!(resource(), id, "pdf", options |> Keyword.delete(:user), options[:user])
   end
@@ -205,7 +206,7 @@ defmodule StarkBank.Invoice do
     - `:status` [string, default nil]: filter for status of retrieved structs. ex: "created", "paid", "canceled" or "overdue"
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of Invoice structs with updated attributes
@@ -217,7 +218,7 @@ defmodule StarkBank.Invoice do
           status: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [Invoice.t()]}}
            | {:error, [Error.t()]}
@@ -239,7 +240,7 @@ defmodule StarkBank.Invoice do
           status: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [Invoice.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -258,7 +259,7 @@ defmodule StarkBank.Invoice do
     - `:status` [string, default nil]: filter for status of retrieved structs. ex: "created", "paid", "canceled" or "overdue"
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of Invoice structs with updated attributes and cursor to retrieve the next page of Invoice objects
@@ -271,7 +272,7 @@ defmodule StarkBank.Invoice do
           status: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             {:ok, {binary, [Invoice.t()]}} | {:error, [%Error{}]} 
   def page(options \\ []) do
@@ -289,7 +290,7 @@ defmodule StarkBank.Invoice do
           status: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             [Invoice.t()]
   def page!(options \\ []) do
@@ -307,12 +308,12 @@ defmodule StarkBank.Invoice do
     - `:amount` [string]: Nominal amount charge by the invoice. ex: 100 (R$1.00)
     - `:due` [DateTime or string]: Invoice due date in UTC ISO format. ex: ~U[2021-03-26 19:32:35.418698Z]
     - `:expiration` [integer]: time interval in seconds between due date and expiration date. ex 123456789
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - target Invoice with updated attributes
   """
-  @spec update(binary, status: bool, amount: integer, due: DateTime, expiration: integer, user: Project.t() | Organization.t() | nil) ::
+  @spec update(binary, status: bool, amount: integer, due: DateTime, expiration: integer, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, Invoice.t()} | {:error, [%Error{}]}
   def update(id, parameters \\ []) do
     Rest.patch_id(resource(), id, parameters |> Enum.into(%{}))
@@ -321,7 +322,7 @@ defmodule StarkBank.Invoice do
   @doc """
   Same as update(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec update!(binary, status: bool, amount: integer, due: DateTime, expiration: integer, user: Project.t() | Organization.t() | nil) :: Invoice.t()
+  @spec update!(binary, status: bool, amount: integer, due: DateTime, expiration: integer, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Invoice.t()
   def update!(id, parameters \\ []) do
     Rest.patch_id!(resource(), id, parameters |> Enum.into(%{}))
   end
@@ -333,12 +334,12 @@ defmodule StarkBank.Invoice do
     - `:id` [string]: Invoice id. ex: '5656565656565656'
 
   ## Parameters (optional):
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Invoice.Payment sub-resource
   """
-  @spec payment(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec payment(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, Payment.t()} | {:error, [%Error{}]}
   def payment(id, options \\ []) do
     Rest.get_sub_resource(resource() |> elem(0), Payment.resource(), id, options |> Enum.into(%{}))
@@ -347,7 +348,7 @@ defmodule StarkBank.Invoice do
   @doc """
   Same as payment(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec payment!(binary, user: Project.t() | Organization.t() | nil) :: Payment.t()
+  @spec payment!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Payment.t()
   def payment!(id, options \\ []) do
     Rest.get_sub_resource!(resource() |> elem(0), Payment.resource(), id, options |> Enum.into(%{}))
   end

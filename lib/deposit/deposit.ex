@@ -4,6 +4,7 @@ defmodule StarkBank.Deposit do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -58,12 +59,12 @@ defmodule StarkBank.Deposit do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Deposit struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) :: {:ok, Deposit.t()} | {:error, [%Error{}]}
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, Deposit.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
   end
@@ -71,7 +72,7 @@ defmodule StarkBank.Deposit do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: Deposit.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Deposit.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -87,7 +88,7 @@ defmodule StarkBank.Deposit do
     - `:sort` [string, default "-created"]: sort order considered in response. Valid options are "created", "-created", "updated" or "-updated".
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of Deposit structs with updated attributes
@@ -100,7 +101,7 @@ defmodule StarkBank.Deposit do
           sort: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [Deposit.t()]}}
            | {:error, [Error.t()]}
@@ -123,7 +124,7 @@ defmodule StarkBank.Deposit do
           sort: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [Deposit.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -143,7 +144,7 @@ defmodule StarkBank.Deposit do
     - `:sort` [string, default "-created"]: sort order considered in response. Valid options are "created", "-created", "updated" or "-updated".
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of Deposit structs with updated attributes and cursor to retrieve the next page of Deposit objects
@@ -157,7 +158,7 @@ defmodule StarkBank.Deposit do
           sort: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             {:ok, {binary, [Deposit.t()]}} | {:error, [%Error{}]} 
   def page(options \\ []) do
@@ -176,7 +177,7 @@ defmodule StarkBank.Deposit do
           sort: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             [Deposit.t()]
   def page!(options \\ []) do
@@ -191,12 +192,12 @@ defmodule StarkBank.Deposit do
 
   ## Options:
     - `:amount` [integer]: The new amount of the Deposit, in cents. Required -- pass 0 to fully reverse the Deposit.
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - target Deposit with updated attributes
   """
-  @spec update(binary, amount: integer, user: Project.t() | Organization.t() | nil) ::
+  @spec update(binary, amount: integer, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, Deposit.t()} | {:error, [%Error{}]}
   def update(id, parameters \\ []) do
     Rest.patch_id(resource(), id, parameters |> Enum.into(%{}))
@@ -205,7 +206,7 @@ defmodule StarkBank.Deposit do
   @doc """
   Same as update(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec update!(binary, amount: integer, user: Project.t() | Organization.t() | nil) :: Deposit.t()
+  @spec update!(binary, amount: integer, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Deposit.t()
   def update!(id, parameters \\ []) do
     Rest.patch_id!(resource(), id, parameters |> Enum.into(%{}))
   end

@@ -5,6 +5,7 @@ defmodule StarkBank.BoletoLink do
   alias StarkBank.Utils.Request
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -33,12 +34,12 @@ defmodule StarkBank.BoletoLink do
 
   ## Options:
     - `:emails` [list of strings, default nil]: emails that receive the link, each time this function is called. Any invalid email fails the whole call. ex: ["tony@starkindustries.com"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - BoletoLink struct with updated attributes
   """
-  @spec create(binary, emails: [binary], user: Project.t() | Organization.t() | nil) ::
+  @spec create(binary, emails: [binary], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, BoletoLink.t()} | {:error, [Error.t()]}
   def create(customer_id, options \\ []) do
     case Request.fetch(
@@ -55,7 +56,7 @@ defmodule StarkBank.BoletoLink do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!(binary, emails: [binary], user: Project.t() | Organization.t() | nil) :: BoletoLink.t()
+  @spec create!(binary, emails: [binary], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: BoletoLink.t()
   def create!(customer_id, options \\ []) do
     case create(customer_id, options) do
       {:ok, link} -> link

@@ -6,6 +6,7 @@ defmodule StarkBank.CorporateHolder.Log do
   alias StarkBank.CorporateHolder
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -36,12 +37,12 @@ defmodule StarkBank.CorporateHolder.Log do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - CorporateHolder.Log struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) :: {:ok, Log.t()} | {:error, [%Error{}]}
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, Log.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
   end
@@ -49,7 +50,7 @@ defmodule StarkBank.CorporateHolder.Log do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: Log.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Log.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -64,7 +65,7 @@ defmodule StarkBank.CorporateHolder.Log do
     - `:types` [list of strings, default nil]: filter retrieved structs by types. ex: ["created", "blocked"]
     - `:holder_ids` [list of strings, default nil]: list of CorporateHolder ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of CorporateHolder.Log structs with updated attributes
@@ -76,7 +77,7 @@ defmodule StarkBank.CorporateHolder.Log do
           types: [binary],
           holder_ids: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [Log.t()]}}
            | {:error, [Error.t()]}
@@ -98,7 +99,7 @@ defmodule StarkBank.CorporateHolder.Log do
           types: [binary],
           holder_ids: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [Log.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -117,7 +118,7 @@ defmodule StarkBank.CorporateHolder.Log do
     - `:types` [list of strings, default nil]: filter retrieved structs by types. ex: ["created", "blocked"]
     - `:holder_ids` [list of strings, default nil]: list of CorporateHolder ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of CorporateHolder.Log structs with updated attributes and cursor to retrieve the next page of CorporateHolder.Log objects
@@ -130,7 +131,7 @@ defmodule StarkBank.CorporateHolder.Log do
           types: [binary],
           holder_ids: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             {:ok, {binary, [Log.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -148,7 +149,7 @@ defmodule StarkBank.CorporateHolder.Log do
           types: [binary],
           holder_ids: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             [Log.t()]
   def page!(options \\ []) do

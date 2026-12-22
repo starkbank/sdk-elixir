@@ -3,6 +3,7 @@ defmodule StarkBank.MerchantCategory do
   alias StarkBank.Utils.Rest
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -32,14 +33,14 @@ defmodule StarkBank.MerchantCategory do
 
   ## Options:
     - `:search` [string, default nil]: keyword to search for code, type, name or number. ex: "food"
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of MerchantCategory structs with updated attributes
   """
   @spec query(
           search: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [MerchantCategory.t()]}}
            | {:error, [Error.t()]}
@@ -56,7 +57,7 @@ defmodule StarkBank.MerchantCategory do
   """
   @spec query!(
           search: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [MerchantCategory.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do

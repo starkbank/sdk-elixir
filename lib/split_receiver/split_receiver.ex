@@ -4,6 +4,7 @@ defmodule StarkBank.SplitReceiver do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -56,12 +57,12 @@ defmodule StarkBank.SplitReceiver do
     - `receivers` [list of SplitReceiver structs]: list of SplitReceiver structs to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of SplitReceiver structs with updated attributes
   """
-  @spec create([SplitReceiver.t() | map], user: Project.t() | Organization.t() | nil) ::
+  @spec create([SplitReceiver.t() | map], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [SplitReceiver.t()]} | {:error, [Error.t()]}
   def create(receivers, options \\ []) do
     Rest.post(resource(), receivers, options)
@@ -70,7 +71,7 @@ defmodule StarkBank.SplitReceiver do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!([SplitReceiver.t() | map], user: Project.t() | Organization.t() | nil) :: [SplitReceiver.t()]
+  @spec create!([SplitReceiver.t() | map], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: [SplitReceiver.t()]
   def create!(receivers, options \\ []) do
     Rest.post!(resource(), receivers, options)
   end
@@ -82,12 +83,12 @@ defmodule StarkBank.SplitReceiver do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - SplitReceiver struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, SplitReceiver.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -96,7 +97,7 @@ defmodule StarkBank.SplitReceiver do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: SplitReceiver.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: SplitReceiver.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -114,7 +115,7 @@ defmodule StarkBank.SplitReceiver do
     - `:sort` [string, default "-created"]: sort order considered in response. Valid options are "created", "-created", "updated" or "-updated".
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of SplitReceiver structs with updated attributes
@@ -129,7 +130,7 @@ defmodule StarkBank.SplitReceiver do
           sort: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [SplitReceiver.t()]}}
            | {:error, [Error.t()]}
@@ -154,7 +155,7 @@ defmodule StarkBank.SplitReceiver do
           sort: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [SplitReceiver.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -174,7 +175,7 @@ defmodule StarkBank.SplitReceiver do
     - `:sort` [string, default "-created"]: sort order considered in response. Valid options are "created", "-created", "updated" or "-updated".
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of SplitReceiver structs with updated attributes and cursor to retrieve the next page of SplitReceiver objects
@@ -188,7 +189,7 @@ defmodule StarkBank.SplitReceiver do
           sort: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             {:ok, {binary, [SplitReceiver.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -207,7 +208,7 @@ defmodule StarkBank.SplitReceiver do
           sort: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             [SplitReceiver.t()]
   def page!(options \\ []) do

@@ -4,6 +4,7 @@ defmodule StarkBank.VerifiedAccount do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -62,12 +63,12 @@ defmodule StarkBank.VerifiedAccount do
     - `verified_accounts` [list of VerifiedAccount structs]: list of VerifiedAccount structs to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of VerifiedAccount structs with updated attributes
   """
-  @spec create([VerifiedAccount.t() | map()], user: Project.t() | Organization.t() | nil) ::
+  @spec create([VerifiedAccount.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [VerifiedAccount.t()]} | {:error, [Error.t()]}
   def create(verified_accounts, options \\ []) do
     Rest.post(
@@ -80,7 +81,7 @@ defmodule StarkBank.VerifiedAccount do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!([VerifiedAccount.t() | map()], user: Project.t() | Organization.t() | nil) :: any
+  @spec create!([VerifiedAccount.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: any
   def create!(verified_accounts, options \\ []) do
     Rest.post!(
       resource(),
@@ -96,12 +97,12 @@ defmodule StarkBank.VerifiedAccount do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - VerifiedAccount struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, VerifiedAccount.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -110,7 +111,7 @@ defmodule StarkBank.VerifiedAccount do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: VerifiedAccount.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: VerifiedAccount.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -122,12 +123,12 @@ defmodule StarkBank.VerifiedAccount do
     - `id` [string]: VerifiedAccount unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - canceled VerifiedAccount struct
   """
-  @spec cancel(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec cancel(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, VerifiedAccount.t()} | {:error, [%Error{}]}
   def cancel(id, options \\ []) do
     Rest.delete_id(resource(), id, options)
@@ -136,7 +137,7 @@ defmodule StarkBank.VerifiedAccount do
   @doc """
   Same as cancel(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec cancel!(binary, user: Project.t() | Organization.t() | nil) :: VerifiedAccount.t()
+  @spec cancel!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: VerifiedAccount.t()
   def cancel!(id, options \\ []) do
     Rest.delete_id!(resource(), id, options)
   end
@@ -151,7 +152,7 @@ defmodule StarkBank.VerifiedAccount do
     - `:status` [string, default nil]: filter for status of retrieved structs. ex: "creating", "created", "processing", "active", "failed" or "canceled"
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of VerifiedAccount structs with updated attributes
@@ -163,7 +164,7 @@ defmodule StarkBank.VerifiedAccount do
           status: binary,
           ids: [binary],
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [VerifiedAccount.t()]}}
            | {:error, [Error.t()]}
@@ -185,7 +186,7 @@ defmodule StarkBank.VerifiedAccount do
           status: binary,
           ids: [binary],
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [VerifiedAccount.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -204,7 +205,7 @@ defmodule StarkBank.VerifiedAccount do
     - `:status` [string, default nil]: filter for status of retrieved structs. ex: "creating", "created", "processing", "active", "failed" or "canceled"
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of VerifiedAccount structs with updated attributes and cursor to retrieve the next page of VerifiedAccount objects
@@ -217,7 +218,7 @@ defmodule StarkBank.VerifiedAccount do
           status: binary,
           ids: [binary],
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {:ok, {binary, [VerifiedAccount.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -235,7 +236,7 @@ defmodule StarkBank.VerifiedAccount do
           status: binary,
           ids: [binary],
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           [VerifiedAccount.t()]
   def page!(options \\ []) do

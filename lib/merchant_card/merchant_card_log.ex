@@ -6,6 +6,7 @@ defmodule StarkBank.MerchantCard.Log do
   alias StarkBank.MerchantCard
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -38,12 +39,12 @@ defmodule StarkBank.MerchantCard.Log do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - MerchantCard.Log struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) :: {:ok, Log.t()} | {:error, [%Error{}]}
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, Log.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
   end
@@ -51,7 +52,7 @@ defmodule StarkBank.MerchantCard.Log do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: Log.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Log.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -65,7 +66,7 @@ defmodule StarkBank.MerchantCard.Log do
     - `:after` [Date or string, default nil]: date filter for structs created only after specified date. ex: ~D[2020-03-25]
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:types` [list of strings, default nil]: filter retrieved structs by event types. ex: ["created", "updated"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of MerchantCard.Log structs with updated attributes
@@ -76,7 +77,7 @@ defmodule StarkBank.MerchantCard.Log do
           after: Date.t() | binary,
           before: Date.t() | binary,
           types: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [Log.t()]}}
            | {:error, [Error.t()]}
@@ -97,7 +98,7 @@ defmodule StarkBank.MerchantCard.Log do
           after: Date.t() | binary,
           before: Date.t() | binary,
           types: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [Log.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -115,7 +116,7 @@ defmodule StarkBank.MerchantCard.Log do
     - `:after` [Date or string, default nil]: date filter for structs created only after specified date. ex: ~D[2020-03-25]
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:types` [list of strings, default nil]: filter retrieved structs by event types. ex: ["created", "updated"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of MerchantCard.Log structs with updated attributes and cursor to retrieve the next page of MerchantCard.Log objects
@@ -127,7 +128,7 @@ defmodule StarkBank.MerchantCard.Log do
           after: Date.t() | binary,
           before: Date.t() | binary,
           types: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {:ok, {binary, [Log.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -144,7 +145,7 @@ defmodule StarkBank.MerchantCard.Log do
           after: Date.t() | binary,
           before: Date.t() | binary,
           types: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           [Log.t()]
   def page!(options \\ []) do

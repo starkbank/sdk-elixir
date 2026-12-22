@@ -28,4 +28,18 @@ defmodule StarkBankTest.Balance do
     {:error, errors} = StarkBank.Balance.get(user: project)
     assert hd(errors).code == "invalidProject"
   end
+
+  @tag :balance
+  test "get balance with api client" do
+    {:ok, balance} = StarkBank.Balance.get(user: api_client())
+    assert !is_nil(balance.amount)
+  end
+
+  def api_client() do
+    StarkBank.api_client(
+      environment: :sandbox,
+      id: System.fetch_env!("SANDBOX_API_CLIENT_ID"),
+      private_key: System.fetch_env!("SANDBOX_API_CLIENT_PRIVATE_KEY")
+    )
+  end
 end

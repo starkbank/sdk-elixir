@@ -6,6 +6,7 @@ defmodule StarkBank.Invoice.Log do
   alias StarkBank.Invoice
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -37,12 +38,12 @@ defmodule StarkBank.Invoice.Log do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Log struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) :: {:ok, Log.t()} | {:error, [%Error{}]}
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, Log.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
   end
@@ -50,7 +51,7 @@ defmodule StarkBank.Invoice.Log do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: Log.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Log.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -64,7 +65,7 @@ defmodule StarkBank.Invoice.Log do
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:types` [list of strings, default nil]: filter for log event types. ex: "created", "paid", "canceled" or "overdue"
     - `:invoice_ids` [list of strings, default nil]: list of Invoice ids to filter logs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of Log structs with updated attributes
@@ -75,7 +76,7 @@ defmodule StarkBank.Invoice.Log do
           before: Date.t() | binary,
           types: [binary],
           invoice_ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [Log.t()]}}
            | {:error, [Error.t()]}
@@ -96,7 +97,7 @@ defmodule StarkBank.Invoice.Log do
           before: Date.t() | binary,
           types: [binary],
           invoice_ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [Log.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -114,7 +115,7 @@ defmodule StarkBank.Invoice.Log do
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:types` [list of strings, default nil]: filter for log event types. ex: "created", "paid", "canceled" or "overdue"
     - `:invoice_ids` [list of strings, default nil]: list of Invoice ids to filter logs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of Invoice.Log structs with updated attributes and cursor to retrieve the next page of Invoice.Log objects
@@ -126,7 +127,7 @@ defmodule StarkBank.Invoice.Log do
           before: Date.t() | binary,
           types: [binary],
           invoice_ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             {:ok, {binary, [Log.t()]}} | {:error, [%Error{}]} 
   def page(options \\ []) do
@@ -143,7 +144,7 @@ defmodule StarkBank.Invoice.Log do
           before: Date.t() | binary,
           types: [binary],
           invoice_ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             [Log.t()]
   def page!(options \\ []) do
@@ -157,12 +158,12 @@ defmodule StarkBank.Invoice.Log do
     - `:id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Invoice.Log pdf file content
   """
-  @spec pdf(binary, user: Project.t() | Organization.t() | nil) :: {:ok, binary} | {:error, [%Error{}]}
+  @spec pdf(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, binary} | {:error, [%Error{}]}
   def pdf(id, options \\ []) do
     Rest.get_content(resource(), id, "pdf", options |> Keyword.delete(:user), options[:user])
   end
@@ -170,7 +171,7 @@ defmodule StarkBank.Invoice.Log do
   @doc """
   Same as pdf(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec pdf!(binary, user: Project.t() | Organization.t() | nil) :: binary
+  @spec pdf!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: binary
   def pdf!(id, options \\ []) do
     Rest.get_content!(resource(), id, "pdf", options |> Keyword.delete(:user), options[:user])
   end

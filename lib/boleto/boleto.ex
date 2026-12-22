@@ -4,6 +4,7 @@ defmodule StarkBank.Boleto do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -98,12 +99,12 @@ defmodule StarkBank.Boleto do
     - `boletos` [list of Boleto structs]: list of Boleto structs to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of Boleto structs with updated attributes
   """
-  @spec create([Boleto.t() | map()], user: Project.t() | Organization.t() | nil) ::
+  @spec create([Boleto.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [Boleto.t()]} | {:error, [Error.t()]}
   def create(boletos, options \\ []) do
     Rest.post(
@@ -116,7 +117,7 @@ defmodule StarkBank.Boleto do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!([Boleto.t() | map()], user: Project.t() | Organization.t() | nil) :: any
+  @spec create!([Boleto.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: any
   def create!(boletos, options \\ []) do
     Rest.post!(
       resource(),
@@ -132,12 +133,12 @@ defmodule StarkBank.Boleto do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Boleto struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) :: {:ok, Boleto.t()} | {:error, [%Error{}]}
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, Boleto.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
   end
@@ -145,7 +146,7 @@ defmodule StarkBank.Boleto do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: Boleto.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Boleto.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -159,12 +160,12 @@ defmodule StarkBank.Boleto do
   ## Options:
     - `:layout` [string]: Layout specification. Available options are "default" and "booklet".
     - `:hidden_fields` [list of strings, default nil]: list of fields to be hidden in the Boleto pdf. ex: ["customerAddress"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Boleto pdf file content
   """
-  @spec pdf(binary, layout: binary, user: Project.t() | Organization.t() | nil) :: {:ok, binary} | {:error, [%Error{}]}
+  @spec pdf(binary, layout: binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, binary} | {:error, [%Error{}]}
   def pdf(id, options \\ []) do
     Rest.get_content(resource(), id, "pdf", options |> Keyword.delete(:user), options[:user])
   end
@@ -172,7 +173,7 @@ defmodule StarkBank.Boleto do
   @doc """
   Same as pdf(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec pdf!(binary, layout: binary, user: Project.t() | Organization.t() | nil) :: binary
+  @spec pdf!(binary, layout: binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: binary
   def pdf!(id, options \\ []) do
     Rest.get_content!(resource(), id, "pdf", options |> Keyword.delete(:user), options[:user])
   end
@@ -187,7 +188,7 @@ defmodule StarkBank.Boleto do
     - `:status` [string, default nil]: filter for status of retrieved structs. ex: "paid" or "registered"
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of Boleto structs with updated attributes
@@ -199,7 +200,7 @@ defmodule StarkBank.Boleto do
           status: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [Boleto.t()]}}
            | {:error, [Error.t()]}
@@ -221,7 +222,7 @@ defmodule StarkBank.Boleto do
           status: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [Boleto.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -240,7 +241,7 @@ defmodule StarkBank.Boleto do
     - `:status` [string, default nil]: filter for status of retrieved structs. ex: "paid" or "registered"
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of Boleto structs with updated attributes
@@ -253,7 +254,7 @@ defmodule StarkBank.Boleto do
           status: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             {:ok, {binary, [Boleto.t()]}} | {:error, [%Error{}]} 
   def page(options \\ []) do
@@ -271,7 +272,7 @@ defmodule StarkBank.Boleto do
           status: binary,
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             [Boleto.t()]
   def page!(options \\ []) do
@@ -285,12 +286,12 @@ defmodule StarkBank.Boleto do
     - `id` [string]: Boleto unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ##  Return:
     - deleted Boleto struct
   """
-  @spec delete(binary, user: Project.t() | Organization.t() | nil) :: {:ok, Boleto.t()} | {:error, [%Error{}]}
+  @spec delete(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, Boleto.t()} | {:error, [%Error{}]}
   def delete(id, options \\ []) do
     Rest.delete_id(resource(), id, options)
   end
@@ -298,7 +299,7 @@ defmodule StarkBank.Boleto do
   @doc """
   Same as delete(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec delete!(binary, user: Project.t() | Organization.t() | nil) :: Boleto.t()
+  @spec delete!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Boleto.t()
   def delete!(id, options \\ []) do
     Rest.delete_id!(resource(), id, options)
   end

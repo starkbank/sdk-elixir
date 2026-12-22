@@ -7,6 +7,7 @@ defmodule StarkBank.CostCenter do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -68,7 +69,7 @@ defmodule StarkBank.CostCenter do
 
   ## Parameters (optional):
     - `:policy` [CostCenter.Policy struct or map, default nil]: restrictions on the payment types and receivers allowed in the cost center. ex: %StarkBank.CostCenter.Policy{payment_types: ["transfer"]}. A policy passed as a map must use the API's camelCase string keys (e.g. %{"paymentTypes" => ["transfer"]}), as maps are sent as they are.
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - CostCenter struct with updated attributes
@@ -79,7 +80,7 @@ defmodule StarkBank.CostCenter do
           rules: [Rule.t() | map()],
           self_approval: boolean,
           policy: Policy.t() | map() | nil,
-          user: Project.t() | Organization.t() | nil
+          user: Project.t() | Organization.t() | ApiClient.t() | nil
         ) :: {:ok, CostCenter.t()} | {:error, [Error.t()]}
   def create(parameters \\ []) do
     %{user: user, center: center} = build_center(parameters)
@@ -95,7 +96,7 @@ defmodule StarkBank.CostCenter do
           rules: [Rule.t() | map()],
           self_approval: boolean,
           policy: Policy.t() | map() | nil,
-          user: Project.t() | Organization.t() | nil
+          user: Project.t() | Organization.t() | ApiClient.t() | nil
         ) :: any
   def create!(parameters \\ []) do
     %{user: user, center: center} = build_center(parameters)
@@ -110,12 +111,12 @@ defmodule StarkBank.CostCenter do
 
   ## Options:
     - `:expand` [list of strings, default nil]: fields to expand information. Options: ["emailBoxes"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - CostCenter struct with updated attributes
   """
-  @spec get(binary, expand: [binary], user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, expand: [binary], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, CostCenter.t()} | {:error, [Error.t()]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -124,7 +125,7 @@ defmodule StarkBank.CostCenter do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, expand: [binary], user: Project.t() | Organization.t() | nil) :: CostCenter.t()
+  @spec get!(binary, expand: [binary], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CostCenter.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -137,7 +138,7 @@ defmodule StarkBank.CostCenter do
     - `:limit` [integer, default nil]: maximum number of structs to be retrieved. Unlimited if nil. ex: 35
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:search` [string, default nil]: search cost centers by name. ex: "#marketing"
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of CostCenter structs with updated attributes
@@ -146,7 +147,7 @@ defmodule StarkBank.CostCenter do
           limit: integer,
           ids: [binary],
           search: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [CostCenter.t()]}}
            | {:error, [Error.t()]}
@@ -165,7 +166,7 @@ defmodule StarkBank.CostCenter do
           limit: integer,
           ids: [binary],
           search: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [CostCenter.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -182,7 +183,7 @@ defmodule StarkBank.CostCenter do
     - `:limit` [integer, default 100]: maximum number of structs to be retrieved. It must be an integer between 1 and 100. ex: 50
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:search` [string, default nil]: search cost centers by name. ex: "#marketing"
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of CostCenter structs with updated attributes
@@ -193,7 +194,7 @@ defmodule StarkBank.CostCenter do
           limit: integer,
           ids: [binary],
           search: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) :: {:ok, {binary, [CostCenter.t()]}} | {:error, [Error.t()]}
   def page(options \\ []) do
     Rest.get_page(resource(), options)
@@ -207,7 +208,7 @@ defmodule StarkBank.CostCenter do
           limit: integer,
           ids: [binary],
           search: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) :: {binary, [CostCenter.t()]}
   def page!(options \\ []) do
     Rest.get_page!(resource(), options)
@@ -227,7 +228,7 @@ defmodule StarkBank.CostCenter do
     - `:rules` [list of CostCenter.Rule structs or maps, default nil]: new list of approval rules, following the same constraints as on creation.
     - `:self_approval` [bool, default nil]: whether the entity that created a payment request can also approve it. ex: true
     - `:policy` [CostCenter.Policy struct or map, default nil]: new policy. ex: %StarkBank.CostCenter.Policy{payment_types: ["transfer", "boleto-payment"]}. A policy passed as a map must use the API's camelCase string keys (e.g. %{"paymentTypes" => ["transfer"]}), as maps are sent as they are.
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - target CostCenter with updated attributes
@@ -239,7 +240,7 @@ defmodule StarkBank.CostCenter do
           rules: [Rule.t() | map()],
           self_approval: boolean,
           policy: Policy.t() | map(),
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) :: {:ok, CostCenter.t()} | {:error, [Error.t()]}
   def update(id, parameters \\ []) do
     Rest.patch_id(resource(), id, parameters |> Enum.into(%{}))
@@ -255,7 +256,7 @@ defmodule StarkBank.CostCenter do
           rules: [Rule.t() | map()],
           self_approval: boolean,
           policy: Policy.t() | map(),
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) :: CostCenter.t()
   def update!(id, parameters \\ []) do
     Rest.patch_id!(resource(), id, parameters |> Enum.into(%{}))
@@ -269,12 +270,12 @@ defmodule StarkBank.CostCenter do
     - `id` [string]: CostCenter unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - deleted CostCenter struct
   """
-  @spec delete(binary, user: Project.t() | Organization.t() | nil) :: {:ok, CostCenter.t()} | {:error, [Error.t()]}
+  @spec delete(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, CostCenter.t()} | {:error, [Error.t()]}
   def delete(id, options \\ []) do
     Rest.delete_id(resource(), id, options)
   end
@@ -282,7 +283,7 @@ defmodule StarkBank.CostCenter do
   @doc """
   Same as delete(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec delete!(binary, user: Project.t() | Organization.t() | nil) :: CostCenter.t()
+  @spec delete!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CostCenter.t()
   def delete!(id, options \\ []) do
     Rest.delete_id!(resource(), id, options)
   end

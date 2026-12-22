@@ -2,6 +2,7 @@
 ExUnit.start(
   exclude: [
     # :keys,
+    # :api_client,
     # :balance,
     # :boleto,
     # :boleto_log,

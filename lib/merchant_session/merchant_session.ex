@@ -5,6 +5,7 @@ defmodule StarkBank.MerchantSession do
   alias StarkBank.Utils.API
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
   alias StarkBank.MerchantSession.AllowedInstallment
   alias StarkBank.MerchantSession.Purchase
@@ -63,12 +64,12 @@ defmodule StarkBank.MerchantSession do
     - `session` [MerchantSession struct]: MerchantSession struct to be created in the API.
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - MerchantSession struct with updated attributes
   """
-  @spec create(MerchantSession.t() | map, user: Project.t() | Organization.t() | nil) ::
+  @spec create(MerchantSession.t() | map, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, MerchantSession.t()} | {:error, [Error.t()]}
   def create(session, options \\ []) do
     Rest.post_single(resource(), session, options)
@@ -77,7 +78,7 @@ defmodule StarkBank.MerchantSession do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!(MerchantSession.t() | map, user: Project.t() | Organization.t() | nil) :: MerchantSession.t()
+  @spec create!(MerchantSession.t() | map, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: MerchantSession.t()
   def create!(session, options \\ []) do
     Rest.post_single!(resource(), session, options)
   end
@@ -89,12 +90,12 @@ defmodule StarkBank.MerchantSession do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - MerchantSession struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, MerchantSession.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -103,7 +104,7 @@ defmodule StarkBank.MerchantSession do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: MerchantSession.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: MerchantSession.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -119,7 +120,7 @@ defmodule StarkBank.MerchantSession do
     - `:after` [Date or string, default nil]: date filter for structs created only after specified date. ex: ~D[2020-03-25]
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:holder_id` [string, default nil]: filter for sessions belonging to a specific card holder. ex: "5656565656565656"
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of MerchantSession structs with updated attributes
@@ -132,7 +133,7 @@ defmodule StarkBank.MerchantSession do
           after: Date.t() | binary,
           before: Date.t() | binary,
           holder_id: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [MerchantSession.t()]}}
            | {:error, [Error.t()]}
@@ -155,7 +156,7 @@ defmodule StarkBank.MerchantSession do
           after: Date.t() | binary,
           before: Date.t() | binary,
           holder_id: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [MerchantSession.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -175,7 +176,7 @@ defmodule StarkBank.MerchantSession do
     - `:after` [Date or string, default nil]: date filter for structs created only after specified date. ex: ~D[2020-03-25]
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:holder_id` [string, default nil]: filter for sessions belonging to a specific card holder. ex: "5656565656565656"
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of MerchantSession structs with updated attributes and cursor to retrieve the next page of MerchantSession objects
@@ -189,7 +190,7 @@ defmodule StarkBank.MerchantSession do
           after: Date.t() | binary,
           before: Date.t() | binary,
           holder_id: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             {:ok, {binary, [MerchantSession.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -208,7 +209,7 @@ defmodule StarkBank.MerchantSession do
           after: Date.t() | binary,
           before: Date.t() | binary,
           holder_id: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             [MerchantSession.t()]
   def page!(options \\ []) do
@@ -232,13 +233,13 @@ defmodule StarkBank.MerchantSession do
     - `purchase` [MerchantSession.Purchase struct]: MerchantSession.Purchase struct to be created against this session
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - MerchantSession.Purchase struct with updated attributes
   """
   @deprecated "Function deprecated since v2.7.0"
-  @spec purchase(binary, Purchase.t() | map, user: Project.t() | Organization.t() | nil) ::
+  @spec purchase(binary, Purchase.t() | map, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, Purchase.t()} | {:error, [%Error{}]}
   def purchase(_uuid, _purchase, _options \\ []) do
     {:error, [%Error{code: "deprecated", message: "Function deprecated since v2.7.0"}]}
@@ -248,7 +249,7 @@ defmodule StarkBank.MerchantSession do
   Deprecated since v2.7.0. Same as purchase(), but it will unwrap the error tuple and raise in case of errors.
   """
   @deprecated "Function deprecated since v2.7.0"
-  @spec purchase!(binary, Purchase.t() | map, user: Project.t() | Organization.t() | nil) :: Purchase.t()
+  @spec purchase!(binary, Purchase.t() | map, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Purchase.t()
   def purchase!(uuid, purchase, options \\ []) do
     case purchase(uuid, purchase, options) do
       {:error, errors} -> raise API.errors_to_string(errors)

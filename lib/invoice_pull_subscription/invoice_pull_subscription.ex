@@ -4,6 +4,7 @@ defmodule StarkBank.InvoicePullSubscription do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -80,12 +81,12 @@ defmodule StarkBank.InvoicePullSubscription do
     - `subscriptions` [list of InvoicePullSubscription structs]: list of InvoicePullSubscription structs to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of InvoicePullSubscription structs with updated attributes
   """
-  @spec create([InvoicePullSubscription.t() | map], user: Project.t() | Organization.t() | nil) ::
+  @spec create([InvoicePullSubscription.t() | map], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [InvoicePullSubscription.t()]} | {:error, [Error.t()]}
   def create(subscriptions, options \\ []) do
     Rest.post(resource(), subscriptions, options)
@@ -94,7 +95,7 @@ defmodule StarkBank.InvoicePullSubscription do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!([InvoicePullSubscription.t() | map], user: Project.t() | Organization.t() | nil) ::
+  @spec create!([InvoicePullSubscription.t() | map], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           [InvoicePullSubscription.t()]
   def create!(subscriptions, options \\ []) do
     Rest.post!(resource(), subscriptions, options)
@@ -107,12 +108,12 @@ defmodule StarkBank.InvoicePullSubscription do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - InvoicePullSubscription struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, InvoicePullSubscription.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -121,7 +122,7 @@ defmodule StarkBank.InvoicePullSubscription do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: InvoicePullSubscription.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: InvoicePullSubscription.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -138,7 +139,7 @@ defmodule StarkBank.InvoicePullSubscription do
     - `:external_ids` [list of strings, default nil]: list of external_ids to filter retrieved structs. ex: ["my-external-id-1", "my-external-id-2"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of InvoicePullSubscription structs with updated attributes
@@ -152,7 +153,7 @@ defmodule StarkBank.InvoicePullSubscription do
           external_ids: [binary],
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [InvoicePullSubscription.t()]}}
            | {:error, [Error.t()]}
@@ -176,7 +177,7 @@ defmodule StarkBank.InvoicePullSubscription do
           external_ids: [binary],
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [InvoicePullSubscription.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -197,7 +198,7 @@ defmodule StarkBank.InvoicePullSubscription do
     - `:external_ids` [list of strings, default nil]: list of external_ids to filter retrieved structs. ex: ["my-external-id-1", "my-external-id-2"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of InvoicePullSubscription structs with updated attributes and cursor to retrieve the next page of InvoicePullSubscription objects
@@ -212,7 +213,7 @@ defmodule StarkBank.InvoicePullSubscription do
           external_ids: [binary],
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {:ok, {binary, [InvoicePullSubscription.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -232,7 +233,7 @@ defmodule StarkBank.InvoicePullSubscription do
           external_ids: [binary],
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           [InvoicePullSubscription.t()]
   def page!(options \\ []) do
@@ -247,12 +248,12 @@ defmodule StarkBank.InvoicePullSubscription do
     - `id` [string]: InvoicePullSubscription unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - canceled InvoicePullSubscription struct
   """
-  @spec cancel(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec cancel(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, InvoicePullSubscription.t()} | {:error, [%Error{}]}
   def cancel(id, options \\ []) do
     Rest.delete_id(resource(), id, options)
@@ -261,7 +262,7 @@ defmodule StarkBank.InvoicePullSubscription do
   @doc """
   Same as cancel(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec cancel!(binary, user: Project.t() | Organization.t() | nil) :: InvoicePullSubscription.t()
+  @spec cancel!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: InvoicePullSubscription.t()
   def cancel!(id, options \\ []) do
     Rest.delete_id!(resource(), id, options)
   end

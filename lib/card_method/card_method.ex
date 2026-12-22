@@ -3,6 +3,7 @@ defmodule StarkBank.CardMethod do
   alias StarkBank.Utils.Rest
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -29,14 +30,14 @@ defmodule StarkBank.CardMethod do
 
   ## Options:
     - `:search` [string, default nil]: keyword to search for code, name, number or short_code. ex: "token"
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of CardMethod structs with updated attributes
   """
   @spec query(
           search: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [CardMethod.t()]}}
            | {:error, [Error.t()]}
@@ -53,7 +54,7 @@ defmodule StarkBank.CardMethod do
   """
   @spec query!(
           search: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [CardMethod.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do

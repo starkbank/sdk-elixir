@@ -4,6 +4,7 @@ defmodule StarkBank.VerifiedTransfer do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
   alias StarkBank.Transfer.Rule
 
@@ -65,12 +66,12 @@ defmodule StarkBank.VerifiedTransfer do
     - `verified_transfers` [list of VerifiedTransfer structs]: list of VerifiedTransfer structs to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of VerifiedTransfer structs with updated attributes
   """
-  @spec create([VerifiedTransfer.t() | map()], user: Project.t() | Organization.t() | nil) ::
+  @spec create([VerifiedTransfer.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [VerifiedTransfer.t()]} | {:error, [Error.t()]}
   def create(verified_transfers, options \\ []) do
     Rest.post(
@@ -83,7 +84,7 @@ defmodule StarkBank.VerifiedTransfer do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!([VerifiedTransfer.t() | map()], user: Project.t() | Organization.t() | nil) :: any
+  @spec create!([VerifiedTransfer.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: any
   def create!(verified_transfers, options \\ []) do
     Rest.post!(
       resource(),

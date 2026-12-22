@@ -4,6 +4,7 @@ defmodule StarkBank.DynamicBrcode do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
   alias StarkBank.DynamicBrcode.Rule
 
@@ -57,12 +58,12 @@ defmodule StarkBank.DynamicBrcode do
     - `brcodes` [list of DynamicBrcode structs]: list of DynamicBrcode structs to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of DynamicBrcode structs with updated attributes
   """
-  @spec create([DynamicBrcode.t() | map()], user: Project.t() | Organization.t() | nil) ::
+  @spec create([DynamicBrcode.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [DynamicBrcode.t()]} | {:error, [Error.t()]}
   def create(brcodes, options \\ []) do
     Rest.post(
@@ -75,7 +76,7 @@ defmodule StarkBank.DynamicBrcode do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!([DynamicBrcode.t() | map()], user: Project.t() | Organization.t() | nil) :: any
+  @spec create!([DynamicBrcode.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: any
   def create!(brcodes, options \\ []) do
     Rest.post!(
       resource(),
@@ -91,12 +92,12 @@ defmodule StarkBank.DynamicBrcode do
     - `uuid` [string]: struct's unique uuid. ex: "901e71f2447c43c886f58366a5432c4b"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - DynamicBrcode struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, DynamicBrcode.t()} | {:error, [Error.t()]}
   def get(uuid, options \\ []) do
     Rest.get_id(resource(), uuid, options)
@@ -105,7 +106,7 @@ defmodule StarkBank.DynamicBrcode do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: DynamicBrcode.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: DynamicBrcode.t()
   def get!(uuid, options \\ []) do
     Rest.get_id!(resource(), uuid, options)
   end
@@ -119,7 +120,7 @@ defmodule StarkBank.DynamicBrcode do
     - `:before` [Date or string, default nil]: date filter for structs created or updated only before specified date. ex: ~D[2020-03-25]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:uuids` [list of strings, default nil]: list of uuids to filter retrieved structs. ex: ["901e71f2447c43c886f58366a5432c4b", "4e2eab725ddd495f9c98ffd97440702d"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of DynamicBrcode structs with updated attributes
@@ -130,7 +131,7 @@ defmodule StarkBank.DynamicBrcode do
           before: Date.t() | binary,
           tags: [binary],
           uuids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [DynamicBrcode.t()]}}
            | {:error, [Error.t()]}
@@ -151,7 +152,7 @@ defmodule StarkBank.DynamicBrcode do
           before: Date.t() | binary,
           tags: [binary],
           uuids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [DynamicBrcode.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -169,7 +170,7 @@ defmodule StarkBank.DynamicBrcode do
     - `:before` [Date or string, default nil]: date filter for structs created or updated only before specified date. ex: ~D[2020-03-25]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:uuids` [list of strings, default nil]: list of uuids to filter retrieved structs. ex: ["901e71f2447c43c886f58366a5432c4b", "4e2eab725ddd495f9c98ffd97440702d"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of DynamicBrcode structs with updated attributes and cursor to retrieve the next page of DynamicBrcode objects
@@ -181,7 +182,7 @@ defmodule StarkBank.DynamicBrcode do
           before: Date.t() | binary,
           tags: [binary],
           uuids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {:ok, {binary, [DynamicBrcode.t()]}} | {:error, [Error.t()]}
   def page(options \\ []) do
@@ -198,7 +199,7 @@ defmodule StarkBank.DynamicBrcode do
           before: Date.t() | binary,
           tags: [binary],
           uuids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           [DynamicBrcode.t()]
   def page!(options \\ []) do
