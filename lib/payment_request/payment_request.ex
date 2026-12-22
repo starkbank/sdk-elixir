@@ -5,6 +5,7 @@ defmodule StarkBank.PaymentRequest do
     alias StarkBank.Utils.API
     alias StarkBank.User.Project
     alias StarkBank.User.Organization
+    alias StarkBank.ApiClient
     alias StarkBank.Error
     alias StarkBank.BrcodePayment, as: BrcodePayment
     alias StarkBank.Transfer, as: Transfer
@@ -69,12 +70,12 @@ defmodule StarkBank.PaymentRequest do
     - `payment_requests` [list of PaymentRequest structs]: list of PaymentRequest objects to be created in the API
 
     ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
     ## Return:
     - list of PaymentRequest structs with updated attributes
     """
-    @spec create([PaymentRequest.t() | map()], user: Project.t() | Organization.t() | nil) ::
+    @spec create([PaymentRequest.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
             {:ok, [PaymentRequest.t()]} | {:error, [Error.t()]}
     def create(payment_requests, options \\ []) do
         case Rest.post(
@@ -90,7 +91,7 @@ defmodule StarkBank.PaymentRequest do
     @doc """
     Same as create(), but it will unwrap the error tuple and raise in case of errors.
     """
-    @spec create!([PaymentRequest.t() | map()], user: Project.t() | Organization.t() | nil) :: any
+    @spec create!([PaymentRequest.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: any
     def create!(payment_requests, options \\ []) do
         Rest.post!(
             resource(),
@@ -112,7 +113,7 @@ defmodule StarkBank.PaymentRequest do
         - `:type` [string, default nil]: payment type, inferred from the payment parameter if it is not a dictionary. ex: "transfer", "brcode-payment"
         - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
         - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-        - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+        - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
     ## Return:
         - stream of PaymentRequest structs with updated attributes
@@ -127,7 +128,7 @@ defmodule StarkBank.PaymentRequest do
             type: binary,
             tags: [binary],
             ids: [binary],
-            user: Project.t() | Organization.t()
+            user: Project.t() | Organization.t() | ApiClient.t()
             ) ::
             ({:cont, {:ok, [PaymentRequest.t()]}}
             | {:error, [Error.t()]}
@@ -152,7 +153,7 @@ defmodule StarkBank.PaymentRequest do
             type: binary,
             tags: [binary],
             ids: [binary],
-            user: Project.t() | Organization.t()
+            user: Project.t() | Organization.t() | ApiClient.t()
             ) ::
             ({:cont, [PaymentRequest.t()]} | {:halt, any} | {:suspend, any}, any -> any)
     def query!(options \\ []) do
@@ -174,7 +175,7 @@ defmodule StarkBank.PaymentRequest do
         - `:type` [string, default nil]: payment type, inferred from the payment parameter if it is not a dictionary. ex: "transfer", "brcode-payment"
         - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
         - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-        - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+        - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
     ## Return:
         - list of PaymentRequest structs with updated attributes and cursor to retrieve the next page of PaymentRequest objects
@@ -190,7 +191,7 @@ defmodule StarkBank.PaymentRequest do
             type: binary,
             tags: [binary],
             ids: [binary],
-            user: Project.t() | Organization.t()
+            user: Project.t() | Organization.t() | ApiClient.t()
             ) :: 
             {:ok, {binary, [PaymentRequest.t()]}} | {:error, [%Error{}]} 
     def page(options \\ []) do
@@ -211,7 +212,7 @@ defmodule StarkBank.PaymentRequest do
             type: binary,
             tags: [binary],
             ids: [binary],
-            user: Project.t() | Organization.t()
+            user: Project.t() | Organization.t() | ApiClient.t()
             ) :: [
                 PaymentRequest.t()]
     def page!(options \\ []) do

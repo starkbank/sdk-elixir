@@ -4,6 +4,7 @@ defmodule StarkBank.CorporateCard do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
   alias StarkBank.CorporateRule
 
@@ -75,12 +76,12 @@ defmodule StarkBank.CorporateCard do
 
   ## Options:
     - `:expand` [list of strings, default nil]: fields to expand information. Options: ["rules", "security_code", "number", "expiration"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - CorporateCard struct with updated attributes
   """
-  @spec create(CorporateCard.t() | map, expand: [binary], user: Project.t() | Organization.t() | nil) ::
+  @spec create(CorporateCard.t() | map, expand: [binary], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, CorporateCard.t()} | {:error, [Error.t()]}
   def create(card, options \\ []) do
     Rest.post_single_to_sub_path(resource(), "token", card, options)
@@ -89,7 +90,7 @@ defmodule StarkBank.CorporateCard do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!(CorporateCard.t() | map, expand: [binary], user: Project.t() | Organization.t() | nil) :: CorporateCard.t()
+  @spec create!(CorporateCard.t() | map, expand: [binary], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CorporateCard.t()
   def create!(card, options \\ []) do
     Rest.post_single_to_sub_path!(resource(), "token", card, options)
   end
@@ -102,12 +103,12 @@ defmodule StarkBank.CorporateCard do
 
   ## Options:
     - `:expand` [list of strings, default nil]: fields to expand information. Options: ["rules", "security_code", "number", "expiration"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - CorporateCard struct with updated attributes
   """
-  @spec get(binary, expand: [binary], user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, expand: [binary], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, CorporateCard.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -116,7 +117,7 @@ defmodule StarkBank.CorporateCard do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, expand: [binary], user: Project.t() | Organization.t() | nil) :: CorporateCard.t()
+  @spec get!(binary, expand: [binary], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CorporateCard.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -134,7 +135,7 @@ defmodule StarkBank.CorporateCard do
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:expand` [list of strings, default nil]: fields to expand information. Options: ["rules", "security_code", "number", "expiration"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of CorporateCard structs with updated attributes
@@ -149,7 +150,7 @@ defmodule StarkBank.CorporateCard do
           ids: [binary],
           tags: [binary],
           expand: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [CorporateCard.t()]}}
            | {:error, [Error.t()]}
@@ -174,7 +175,7 @@ defmodule StarkBank.CorporateCard do
           ids: [binary],
           tags: [binary],
           expand: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [CorporateCard.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -196,7 +197,7 @@ defmodule StarkBank.CorporateCard do
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:expand` [list of strings, default nil]: fields to expand information. Options: ["rules", "security_code", "number", "expiration"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of CorporateCard structs with updated attributes and cursor to retrieve the next page of CorporateCard objects
@@ -212,7 +213,7 @@ defmodule StarkBank.CorporateCard do
           ids: [binary],
           tags: [binary],
           expand: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             {:ok, {binary, [CorporateCard.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -233,7 +234,7 @@ defmodule StarkBank.CorporateCard do
           ids: [binary],
           tags: [binary],
           expand: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             [CorporateCard.t()]
   def page!(options \\ []) do
@@ -252,7 +253,7 @@ defmodule StarkBank.CorporateCard do
     - `:pin` [string, default nil]: you may unlock your physical card by passing its PIN. This is also the PIN you use to authorize a purchase.
     - `:rules` [list of CorporateRule structs, default nil]: list of CorporateRule structs to be updated.
     - `:tags` [list of strings, default nil]: list of strings for tagging. ex: ["tony", "stark"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - target CorporateCard with updated attributes
@@ -263,7 +264,7 @@ defmodule StarkBank.CorporateCard do
           pin: binary,
           rules: [CorporateRule.t() | map],
           tags: [binary],
-          user: Project.t() | Organization.t() | nil
+          user: Project.t() | Organization.t() | ApiClient.t() | nil
         ) :: {:ok, CorporateCard.t()} | {:error, [%Error{}]}
   def update(id, parameters \\ []) do
     Rest.patch_id(resource(), id, parameters |> Enum.into(%{}))
@@ -278,7 +279,7 @@ defmodule StarkBank.CorporateCard do
           pin: binary,
           rules: [CorporateRule.t() | map],
           tags: [binary],
-          user: Project.t() | Organization.t() | nil
+          user: Project.t() | Organization.t() | ApiClient.t() | nil
         ) :: CorporateCard.t()
   def update!(id, parameters \\ []) do
     Rest.patch_id!(resource(), id, parameters |> Enum.into(%{}))
@@ -291,12 +292,12 @@ defmodule StarkBank.CorporateCard do
     - `id` [string]: CorporateCard unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - canceled CorporateCard struct
   """
-  @spec cancel(binary, user: Project.t() | Organization.t() | nil) :: {:ok, CorporateCard.t()} | {:error, [%Error{}]}
+  @spec cancel(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, CorporateCard.t()} | {:error, [%Error{}]}
   def cancel(id, options \\ []) do
     Rest.delete_id(resource(), id, options)
   end
@@ -304,7 +305,7 @@ defmodule StarkBank.CorporateCard do
   @doc """
   Same as cancel(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec cancel!(binary, user: Project.t() | Organization.t() | nil) :: CorporateCard.t()
+  @spec cancel!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CorporateCard.t()
   def cancel!(id, options \\ []) do
     Rest.delete_id!(resource(), id, options)
   end

@@ -4,6 +4,7 @@ defmodule StarkBank.SplitProfile do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -46,12 +47,12 @@ defmodule StarkBank.SplitProfile do
     - `profiles` [list of SplitProfile structs]: list of SplitProfile structs to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of SplitProfile structs with updated attributes
   """
-  @spec put([SplitProfile.t() | map], user: Project.t() | Organization.t() | nil) ::
+  @spec put([SplitProfile.t() | map], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [SplitProfile.t()]} | {:error, [Error.t()]}
   def put(profiles, options \\ []) do
     Rest.put(resource(), profiles, options)
@@ -60,7 +61,7 @@ defmodule StarkBank.SplitProfile do
   @doc """
   Same as put(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec put!([SplitProfile.t() | map], user: Project.t() | Organization.t() | nil) :: [SplitProfile.t()]
+  @spec put!([SplitProfile.t() | map], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: [SplitProfile.t()]
   def put!(profiles, options \\ []) do
     Rest.put!(resource(), profiles, options)
   end
@@ -72,12 +73,12 @@ defmodule StarkBank.SplitProfile do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - SplitProfile struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, SplitProfile.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -86,7 +87,7 @@ defmodule StarkBank.SplitProfile do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: SplitProfile.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: SplitProfile.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -98,7 +99,7 @@ defmodule StarkBank.SplitProfile do
     - `:limit` [integer, default nil]: maximum number of structs to be retrieved. Unlimited if nil. ex: 35
     - `:after` [Date or string, default nil]: date filter for structs created or updated only after specified date. ex: ~D[2020-03-10]
     - `:before` [Date or string, default nil]: date filter for structs created or updated only before specified date. ex: ~D[2020-03-10]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of SplitProfile structs with updated attributes
@@ -107,7 +108,7 @@ defmodule StarkBank.SplitProfile do
           limit: integer,
           after: Date.t() | binary,
           before: Date.t() | binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [SplitProfile.t()]}}
            | {:error, [Error.t()]}
@@ -126,7 +127,7 @@ defmodule StarkBank.SplitProfile do
           limit: integer,
           after: Date.t() | binary,
           before: Date.t() | binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [SplitProfile.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -146,7 +147,7 @@ defmodule StarkBank.SplitProfile do
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:receiver_ids` [list of strings, default nil]: list of SplitReceiver ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:status` [string, default nil]: filter for status of retrieved structs. ex: "success"
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of SplitProfile structs with updated attributes and cursor to retrieve the next page of SplitProfile objects
@@ -160,7 +161,7 @@ defmodule StarkBank.SplitProfile do
           ids: [binary],
           receiver_ids: [binary],
           status: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             {:ok, {binary, [SplitProfile.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -179,7 +180,7 @@ defmodule StarkBank.SplitProfile do
           ids: [binary],
           receiver_ids: [binary],
           status: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             [SplitProfile.t()]
   def page!(options \\ []) do

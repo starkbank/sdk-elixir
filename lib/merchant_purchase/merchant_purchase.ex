@@ -4,6 +4,7 @@ defmodule StarkBank.MerchantPurchase do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -98,12 +99,12 @@ defmodule StarkBank.MerchantPurchase do
     - `purchase` [MerchantPurchase struct]: MerchantPurchase struct to be created in the API.
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - MerchantPurchase struct with updated attributes
   """
-  @spec create(MerchantPurchase.t() | map, user: Project.t() | Organization.t() | nil) ::
+  @spec create(MerchantPurchase.t() | map, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, MerchantPurchase.t()} | {:error, [Error.t()]}
   def create(purchase, options \\ []) do
     Rest.post_single(resource(), purchase, options)
@@ -112,7 +113,7 @@ defmodule StarkBank.MerchantPurchase do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!(MerchantPurchase.t() | map, user: Project.t() | Organization.t() | nil) :: MerchantPurchase.t()
+  @spec create!(MerchantPurchase.t() | map, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: MerchantPurchase.t()
   def create!(purchase, options \\ []) do
     Rest.post_single!(resource(), purchase, options)
   end
@@ -124,12 +125,12 @@ defmodule StarkBank.MerchantPurchase do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - MerchantPurchase struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, MerchantPurchase.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -138,7 +139,7 @@ defmodule StarkBank.MerchantPurchase do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: MerchantPurchase.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: MerchantPurchase.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -154,7 +155,7 @@ defmodule StarkBank.MerchantPurchase do
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:holder_id` [string, default nil]: filter for purchases made with cards belonging to a specific holder. ex: "5656565656565656"
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of MerchantPurchase structs with updated attributes
@@ -167,7 +168,7 @@ defmodule StarkBank.MerchantPurchase do
           tags: [binary],
           ids: [binary],
           holder_id: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [MerchantPurchase.t()]}}
            | {:error, [Error.t()]}
@@ -190,7 +191,7 @@ defmodule StarkBank.MerchantPurchase do
           tags: [binary],
           ids: [binary],
           holder_id: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [MerchantPurchase.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -210,7 +211,7 @@ defmodule StarkBank.MerchantPurchase do
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:holder_id` [string, default nil]: filter for purchases made with cards belonging to a specific holder. ex: "5656565656565656"
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of MerchantPurchase structs with updated attributes and cursor to retrieve the next page of MerchantPurchase objects
@@ -224,7 +225,7 @@ defmodule StarkBank.MerchantPurchase do
           tags: [binary],
           ids: [binary],
           holder_id: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {:ok, {binary, [MerchantPurchase.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -243,7 +244,7 @@ defmodule StarkBank.MerchantPurchase do
           tags: [binary],
           ids: [binary],
           holder_id: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           [MerchantPurchase.t()]
   def page!(options \\ []) do
@@ -263,7 +264,7 @@ defmodule StarkBank.MerchantPurchase do
   ## Options:
     - `:status` [string, default nil]: "canceled" or "reversed", per the rules above.
     - `:amount` [integer, default nil]: new amount; 0 to cancel an approved purchase, or a lower value to partially/fully reverse a confirmed one.
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - target MerchantPurchase with updated attributes
@@ -271,7 +272,7 @@ defmodule StarkBank.MerchantPurchase do
   @spec update(binary,
           status: binary,
           amount: integer,
-          user: Project.t() | Organization.t() | nil
+          user: Project.t() | Organization.t() | ApiClient.t() | nil
         ) :: {:ok, MerchantPurchase.t()} | {:error, [%Error{}]}
   def update(id, parameters \\ []) do
     Rest.patch_id(resource(), id, parameters |> Enum.into(%{}))
@@ -283,7 +284,7 @@ defmodule StarkBank.MerchantPurchase do
   @spec update!(binary,
           status: binary,
           amount: integer,
-          user: Project.t() | Organization.t() | nil
+          user: Project.t() | Organization.t() | ApiClient.t() | nil
         ) :: MerchantPurchase.t()
   def update!(id, parameters \\ []) do
     Rest.patch_id!(resource(), id, parameters |> Enum.into(%{}))

@@ -4,6 +4,7 @@ defmodule StarkBank.Event.Attempt do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -34,12 +35,12 @@ defmodule StarkBank.Event.Attempt do
     - `:id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Event.Attempt struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, Attempt.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -48,7 +49,7 @@ defmodule StarkBank.Event.Attempt do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: Attempt.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Attempt.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -62,7 +63,7 @@ defmodule StarkBank.Event.Attempt do
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:event_ids` [list of strings, default nil]: list of Event ids to filter attempts. ex: ["5656565656565656", "4545454545454545"]
     - `:webhook_ids` [list of strings, default nil]: list of Webhook ids to filter attempts. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of Event.Attempt structs with updated attributes
@@ -73,7 +74,7 @@ defmodule StarkBank.Event.Attempt do
           before: Date.t() | binary,
           event_ids: [binary],
           webhook_ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [Attempt.t()]}}
            | {:error, [Error.t()]}
@@ -94,7 +95,7 @@ defmodule StarkBank.Event.Attempt do
           before: Date.t() | binary,
           event_ids: [binary],
           webhook_ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [Attempt.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -112,7 +113,7 @@ defmodule StarkBank.Event.Attempt do
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:event_ids` [list of strings, default nil]: list of Event ids to filter attempts. ex: ["5656565656565656", "4545454545454545"]
     - `:webhook_ids` [list of strings, default nil]: list of Webhook ids to filter attempts. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of Attempt structs with updated attributes and cursor to retrieve the next page of Attempt objects
@@ -124,7 +125,7 @@ defmodule StarkBank.Event.Attempt do
           before: Date.t() | binary,
           event_ids: [binary],
           webhook_ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             {:ok, {binary, [Attempt.t()]}} | {:error, [%Error{}]} 
   def page(options \\ []) do
@@ -141,7 +142,7 @@ defmodule StarkBank.Event.Attempt do
           before: Date.t() | binary,
           event_ids: [binary],
           webhook_ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             [Attempt.t()]
   def page!(options \\ []) do

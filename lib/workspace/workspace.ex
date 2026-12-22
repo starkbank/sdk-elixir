@@ -4,6 +4,7 @@ defmodule StarkBank.Workspace do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -46,12 +47,12 @@ defmodule StarkBank.Workspace do
     - `:name` [string]: Full name that identifies the Workspace. This name will appear when people access the Workspace on our platform, for example. Ex: "Stark Bank Workspace"
 
   ## Options:
-    - `:user` [Organization]: Organization struct with nil workspace_id. Only necessary if default organization has not been set in configs.
+    - `:user` [Organization/ApiClient]: Organization or ApiClient struct with nil workspace_id. Only necessary if default organization or api client has not been set in configs.
 
   ## Return:
     - Workspace struct with updated attributes
   """
-  @spec create(user: Organization.t() | nil, username: binary, name: binary, allowed_tax_ids: [binary]) ::
+  @spec create(user: Organization.t() | ApiClient.t() | nil, username: binary, name: binary, allowed_tax_ids: [binary]) ::
           {:ok, Workspace.t()} | {:error, [Error.t()]}
   def create(parameters \\ []) do
     %{user: user, username: username, name: name, allowed_tax_ids: allowed_tax_ids} =
@@ -70,7 +71,7 @@ defmodule StarkBank.Workspace do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!(user: Organization.t() | nil, username: binary, name: binary, allowed_tax_ids: [binary]) :: any
+  @spec create!(user: Organization.t() | ApiClient.t() | nil, username: binary, name: binary, allowed_tax_ids: [binary]) :: any
   def create!(parameters \\ []) do
     %{user: user, username: username, name: name, allowed_tax_ids: allowed_tax_ids} =
       Enum.into(
@@ -92,12 +93,12 @@ defmodule StarkBank.Workspace do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct. Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct. Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Workspace struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) :: {:ok, Workspace.t()} | {:error, [%Error{}]}
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, Workspace.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
   end
@@ -105,7 +106,7 @@ defmodule StarkBank.Workspace do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: Workspace.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: Workspace.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -117,7 +118,7 @@ defmodule StarkBank.Workspace do
     - `:limit` [integer, default nil]: maximum number of structs to be retrieved. Unlimited if nil. ex: 35
     - `:username` [string]: query by the simplified name that defines the workspace URL. This name is always unique across all Stark Bank Workspaces. Ex: "starkbankworkspace"
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Project]: Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of Workspace structs with updated attributes
@@ -126,7 +127,7 @@ defmodule StarkBank.Workspace do
           limit: integer,
           username: binary,
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [Workspace.t()]}}
            | {:error, [Error.t()]}
@@ -145,7 +146,7 @@ defmodule StarkBank.Workspace do
           limit: integer,
           username: binary,
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [Workspace.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -161,7 +162,7 @@ defmodule StarkBank.Workspace do
     - `:limit` [integer, default nil]: maximum number of structs to be retrieved. Unlimited if nil. ex: 35
     - `:username` [string]: query by the simplified name that defines the workspace URL. This name is always unique across all Stark Bank Workspaces. Ex: "starkbankworkspace"
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Project]: Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of Workspace structs with updated attributes and cursor to retrieve the next page of Workspace objects
@@ -171,7 +172,7 @@ defmodule StarkBank.Workspace do
           limit: integer,
           username: binary,
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             {:ok, {binary, [Workspace.t()]}} | {:error, [%Error{}]} 
   def page(options \\ []) do
@@ -186,7 +187,7 @@ defmodule StarkBank.Workspace do
           limit: integer,
           username: binary,
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             [Workspace.t()]
   def page!(options \\ []) do
@@ -206,12 +207,12 @@ defmodule StarkBank.Workspace do
     - `:picture` [binary, default nil]: binary buffer of the picture to set as the Workspace logo.
     - `:picture_type` [string, default nil]: picture MIME type, required whenever `:picture` is informed. ex: "image/png" or "image/jpeg"
     - `:status` [string, default nil]: you can block or activate a specific Workspace by passing "blocked" or "active".
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - target Workspace with updated attributes
   """
-  @spec update(binary, username: binary, name: binary, allowed_tax_ids: [binary], user: Project.t() | Organization.t()) :: {:ok, Workspace.t()} | {:error, [%Error{}]}
+  @spec update(binary, username: binary, name: binary, allowed_tax_ids: [binary], user: Project.t() | Organization.t() | ApiClient.t()) :: {:ok, Workspace.t()} | {:error, [%Error{}]}
   def update(id, parameters \\ []) do
     Rest.patch_id(resource(), id, parameters |> Enum.into(%{}))
   end
@@ -219,7 +220,7 @@ defmodule StarkBank.Workspace do
   @doc """
   Same as update(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec update!(binary, username: binary, name: binary, allowed_tax_ids: [binary], user: Project.t() | Organization.t()) :: Workspace.t()
+  @spec update!(binary, username: binary, name: binary, allowed_tax_ids: [binary], user: Project.t() | Organization.t() | ApiClient.t()) :: Workspace.t()
   def update!(id, parameters \\ []) do
     Rest.patch_id!(resource(), id, parameters |> Enum.into(%{}))
   end

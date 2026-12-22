@@ -3,6 +3,7 @@ defmodule StarkBank.Institution do
     alias StarkBank.Utils.Rest
     alias StarkBank.User.Project
     alias StarkBank.User.Organization
+    alias StarkBank.ApiClient
     alias StarkBank.Error
 
     @moduledoc """
@@ -33,7 +34,7 @@ defmodule StarkBank.Institution do
       - `:search` [string, default nil]: part of the institution name to be searched. ex: "stark"
       - `:spi_codes` [list of strings, default nil]: list of SPI (Pix) codes to be searched. ex: ["20018183"]
       - `:str_codes` [list of strings, default nil]: list of STR (TED) codes to be searched. ex: ["260"]
-      - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+      - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
     ## Return:
       - list of Institution objects with updated attributes
@@ -43,7 +44,7 @@ defmodule StarkBank.Institution do
             search: binary,
             spi_codes: [binary],
             str_codes: [binary],
-            user: Project.t() | Organization.t()
+            user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             ({:cont, {:ok, [Institution.t()]}}
              | {:error, [Error.t()]}
@@ -66,7 +67,7 @@ defmodule StarkBank.Institution do
             search: binary,
             spi_codes: [binary],
             str_codes: [binary],
-            user: Project.t() | Organization.t()
+            user: Project.t() | Organization.t() | ApiClient.t()
       ) ::
             ({:cont, [Institution.t()]} | {:halt, any} | {:suspend, any}, any -> any)
     def query!(options \\ []) do

@@ -4,6 +4,7 @@ defmodule StarkBank.CorporateInvoice do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -59,12 +60,12 @@ defmodule StarkBank.CorporateInvoice do
     - `invoice` [CorporateInvoice struct]: CorporateInvoice struct to be created in the API.
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - CorporateInvoice struct with updated attributes
   """
-  @spec create(CorporateInvoice.t() | map, user: Project.t() | Organization.t() | nil) ::
+  @spec create(CorporateInvoice.t() | map, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, CorporateInvoice.t()} | {:error, [Error.t()]}
   def create(invoice, options \\ []) do
     Rest.post_single(resource(), invoice, options)
@@ -73,7 +74,7 @@ defmodule StarkBank.CorporateInvoice do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!(CorporateInvoice.t() | map, user: Project.t() | Organization.t() | nil) :: CorporateInvoice.t()
+  @spec create!(CorporateInvoice.t() | map, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CorporateInvoice.t()
   def create!(invoice, options \\ []) do
     Rest.post_single!(resource(), invoice, options)
   end
@@ -87,7 +88,7 @@ defmodule StarkBank.CorporateInvoice do
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:status` [list of strings, default nil]: filter for status of retrieved structs. ex: ["created", "expired", "overdue", "paid"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of CorporateInvoice structs with updated attributes
@@ -98,7 +99,7 @@ defmodule StarkBank.CorporateInvoice do
           before: Date.t() | binary,
           status: [binary],
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [CorporateInvoice.t()]}}
            | {:error, [Error.t()]}
@@ -119,7 +120,7 @@ defmodule StarkBank.CorporateInvoice do
           before: Date.t() | binary,
           status: [binary],
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [CorporateInvoice.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -137,7 +138,7 @@ defmodule StarkBank.CorporateInvoice do
     - `:before` [Date or string, default nil]: date filter for structs created only before specified date. ex: ~D[2020-03-25]
     - `:status` [list of strings, default nil]: filter for status of retrieved structs. ex: ["created", "expired", "overdue", "paid"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of CorporateInvoice structs with updated attributes and cursor to retrieve the next page of CorporateInvoice objects
@@ -149,7 +150,7 @@ defmodule StarkBank.CorporateInvoice do
           before: Date.t() | binary,
           status: [binary],
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {:ok, {binary, [CorporateInvoice.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -166,7 +167,7 @@ defmodule StarkBank.CorporateInvoice do
           before: Date.t() | binary,
           status: [binary],
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           [CorporateInvoice.t()]
   def page!(options \\ []) do

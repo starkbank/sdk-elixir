@@ -4,6 +4,7 @@ defmodule StarkBank.CorporateBalance do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -32,12 +33,12 @@ defmodule StarkBank.CorporateBalance do
   Receive the CorporateBalance struct linked to your Workspace in the Stark Bank API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - CorporateBalance struct with updated attributes
   """
-  @spec get(user: Project.t() | Organization.t() | nil) :: {:ok, CorporateBalance.t()} | {:error, [Error]}
+  @spec get(user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, CorporateBalance.t()} | {:error, [Error]}
   def get(options \\ []) do
     case Rest.get_list(resource(), options) |> Enum.take(1) do
       [{:ok, balance}] -> {:ok, balance}
@@ -48,7 +49,7 @@ defmodule StarkBank.CorporateBalance do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(user: Project.t() | Organization.t() | nil) :: CorporateBalance.t()
+  @spec get!(user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CorporateBalance.t()
   def get!(options \\ []) do
     Rest.get_list!(resource(), options) |> Enum.take(1) |> hd()
   end

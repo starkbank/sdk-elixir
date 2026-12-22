@@ -4,6 +4,7 @@ defmodule StarkBank.UtilityPayment do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -56,12 +57,12 @@ defmodule StarkBank.UtilityPayment do
     - `payments` [list of UtilityPayment structs]: list of UtilityPayment structs to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of UtilityPayment structs with updated attributes
   """
-  @spec create([UtilityPayment.t() | map()], user: Project.t() | Organization.t() | nil) ::
+  @spec create([UtilityPayment.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [UtilityPayment.t()]} | {:error, [Error.t()]}
   def create(payments, options \\ []) do
     Rest.post(
@@ -74,7 +75,7 @@ defmodule StarkBank.UtilityPayment do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!([UtilityPayment.t() | map()], user: Project.t() | Organization.t() | nil) :: any
+  @spec create!([UtilityPayment.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: any
   def create!(payments, options \\ []) do
     Rest.post!(
       resource(),
@@ -90,12 +91,12 @@ defmodule StarkBank.UtilityPayment do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - UtilityPayment struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) :: {:ok, UtilityPayment.t()} | {:error, [%Error{}]}
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, UtilityPayment.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
   end
@@ -103,7 +104,7 @@ defmodule StarkBank.UtilityPayment do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: UtilityPayment.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: UtilityPayment.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -116,12 +117,12 @@ defmodule StarkBank.UtilityPayment do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - UtilityPayment pdf file content
   """
-  @spec pdf(binary, user: Project.t() | Organization.t() | nil) :: {:ok, binary} | {:error, [%Error{}]}
+  @spec pdf(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, binary} | {:error, [%Error{}]}
   def pdf(id, options \\ []) do
     Rest.get_content(resource(), id, "pdf", options |> Keyword.delete(:user), options[:user])
   end
@@ -129,7 +130,7 @@ defmodule StarkBank.UtilityPayment do
   @doc """
   Same as pdf(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec pdf!(binary, user: Project.t() | Organization.t() | nil) :: binary
+  @spec pdf!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: binary
   def pdf!(id, options \\ []) do
     Rest.get_content!(resource(), id, "pdf", options |> Keyword.delete(:user), options[:user])
   end
@@ -144,7 +145,7 @@ defmodule StarkBank.UtilityPayment do
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:status` [string, default nil]: filter for status of retrieved structs. ex: "paid"
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of UtilityPayment structs with updated attributes
@@ -156,7 +157,7 @@ defmodule StarkBank.UtilityPayment do
           tags: [binary],
           ids: [binary],
           status: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [UtilityPayment.t()]}}
            | {:error, [Error.t()]}
@@ -178,7 +179,7 @@ defmodule StarkBank.UtilityPayment do
           tags: [binary],
           ids: [binary],
           status: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [UtilityPayment.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -197,7 +198,7 @@ defmodule StarkBank.UtilityPayment do
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
     - `:status` [string, default nil]: filter for status of retrieved structs. ex: "paid"
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of UtilityPayment structs with updated attributes and cursor to retrieve the next page of UtilityPayment objects
@@ -210,7 +211,7 @@ defmodule StarkBank.UtilityPayment do
           tags: [binary],
           ids: [binary],
           status: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             {:ok, {binary, [UtilityPayment.t()]}} | {:error, [%Error{}]} 
   def page(options \\ []) do
@@ -228,7 +229,7 @@ defmodule StarkBank.UtilityPayment do
           tags: [binary],
           ids: [binary],
           status: binary,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) :: 
             [UtilityPayment.t()]
   def page!(options \\ []) do
@@ -242,12 +243,12 @@ defmodule StarkBank.UtilityPayment do
     - `id` [string]: UtilityPayment unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - deleted UtilityPayment struct
   """
-  @spec delete(binary, user: Project.t() | Organization.t() | nil) :: {:ok, UtilityPayment.t()} | {:error, [%Error{}]}
+  @spec delete(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, UtilityPayment.t()} | {:error, [%Error{}]}
   def delete(id, options \\ []) do
     Rest.delete_id(resource(), id, options)
   end
@@ -255,7 +256,7 @@ defmodule StarkBank.UtilityPayment do
   @doc """
   Same as delete(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec delete!(binary, user: Project.t() | Organization.t() | nil) :: UtilityPayment.t()
+  @spec delete!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: UtilityPayment.t()
   def delete!(id, options \\ []) do
     Rest.delete_id!(resource(), id, options)
   end

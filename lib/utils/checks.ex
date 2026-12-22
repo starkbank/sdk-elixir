@@ -4,6 +4,7 @@ defmodule StarkBank.Utils.Check do
   alias EllipticCurve.PrivateKey
   alias StarkBank.Project
   alias StarkBank.Organization
+  alias StarkBank.ApiClient
 
   def environment(environment) do
     case environment do
@@ -105,9 +106,20 @@ defmodule StarkBank.Utils.Check do
     user
   end
 
+  def user(user = %ApiClient{}) do
+    user
+  end
+
   defp organization_user() do
     case Application.fetch_env(:starkbank, :organization) do
       {:ok, organization_info} -> organization_info |> StarkBank.organization()
+      :error -> api_client_user()
+    end
+  end
+
+  defp api_client_user() do
+    case Application.fetch_env(:starkbank, :api_client) do
+      {:ok, api_client_info} -> api_client_info |> StarkBank.api_client()
       :error -> raise "no default user was located in configs and no user was passed in the request"
     end
   end

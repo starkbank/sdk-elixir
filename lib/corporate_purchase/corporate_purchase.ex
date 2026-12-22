@@ -10,6 +10,7 @@ defmodule StarkBank.CorporatePurchase do
   alias StarkBank.Utils.Request
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -89,12 +90,12 @@ defmodule StarkBank.CorporatePurchase do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - CorporatePurchase struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, CorporatePurchase.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -103,7 +104,7 @@ defmodule StarkBank.CorporatePurchase do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: CorporatePurchase.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CorporatePurchase.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -120,7 +121,7 @@ defmodule StarkBank.CorporatePurchase do
     - `:holder_ids` [list of strings, default nil]: card holder IDs. ex: ["5656565656565656", "4545454545454545"]
     - `:card_ids` [list of strings, default nil]: card IDs. ex: ["5656565656565656", "4545454545454545"]
     - `:status` [list of strings, default nil]: filter for status of retrieved structs. ex: ["approved", "canceled", "denied", "confirmed", "voided"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of CorporatePurchase structs with updated attributes
@@ -134,7 +135,7 @@ defmodule StarkBank.CorporatePurchase do
           holder_ids: [binary],
           card_ids: [binary],
           status: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [CorporatePurchase.t()]}}
            | {:error, [Error.t()]}
@@ -158,7 +159,7 @@ defmodule StarkBank.CorporatePurchase do
           holder_ids: [binary],
           card_ids: [binary],
           status: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [CorporatePurchase.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -179,7 +180,7 @@ defmodule StarkBank.CorporatePurchase do
     - `:holder_ids` [list of strings, default nil]: card holder IDs. ex: ["5656565656565656", "4545454545454545"]
     - `:card_ids` [list of strings, default nil]: card IDs. ex: ["5656565656565656", "4545454545454545"]
     - `:status` [list of strings, default nil]: filter for status of retrieved structs. ex: ["approved", "canceled", "denied", "confirmed", "voided"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of CorporatePurchase structs with updated attributes and cursor to retrieve the next page of CorporatePurchase objects
@@ -194,7 +195,7 @@ defmodule StarkBank.CorporatePurchase do
           holder_ids: [binary],
           card_ids: [binary],
           status: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             {:ok, {binary, [CorporatePurchase.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -214,7 +215,7 @@ defmodule StarkBank.CorporatePurchase do
           holder_ids: [binary],
           card_ids: [binary],
           status: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             [CorporatePurchase.t()]
   def page!(options \\ []) do
@@ -237,7 +238,7 @@ defmodule StarkBank.CorporatePurchase do
 
   ## Parameters (optional):
     - `cache_pid` [PID, default nil]: PID of the process that holds the public key cache, returned on previous parses. If not provided, a new cache process will be generated.
-    - `user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - Parsed CorporatePurchase struct
@@ -247,7 +248,7 @@ defmodule StarkBank.CorporatePurchase do
           content: binary,
           signature: binary,
           cache_pid: PID,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {:ok, {CorporatePurchase.t(), binary}} | {:error, [Error.t()]}
   def parse(parameters) do
@@ -267,7 +268,7 @@ defmodule StarkBank.CorporatePurchase do
           content: binary,
           signature: binary,
           cache_pid: PID,
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {CorporatePurchase.t(), any}
   def parse!(parameters) do

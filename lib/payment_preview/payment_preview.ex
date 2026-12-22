@@ -9,6 +9,7 @@ defmodule StarkBank.PaymentPreview do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -46,12 +47,12 @@ defmodule StarkBank.PaymentPreview do
     - `:previews` [list of PaymentPreviews structs]: list of PaymentPreviews objects to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of PaymentPreviews structs with updated attributes
   """
-  @spec create([PaymentPreview.t() | map()], user: Project.t() | Organization.t() | nil) ::
+  @spec create([PaymentPreview.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [PaymentPreview.t()]} | {:error, [Error.t()]}
   def create(previews, options \\ []) do
     Rest.post(
@@ -64,7 +65,7 @@ defmodule StarkBank.PaymentPreview do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!([PaymentPreview.t() | map()], user: Project.t() | Organization.t() | nil) :: any
+  @spec create!([PaymentPreview.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: any
   def create!(previews, options \\ []) do
     Rest.post!(
       resource(),

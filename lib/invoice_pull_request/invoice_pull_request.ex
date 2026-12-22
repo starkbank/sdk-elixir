@@ -4,6 +4,7 @@ defmodule StarkBank.InvoicePullRequest do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -58,12 +59,12 @@ defmodule StarkBank.InvoicePullRequest do
     - `requests` [list of InvoicePullRequest structs]: list of InvoicePullRequest structs to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of InvoicePullRequest structs with updated attributes
   """
-  @spec create([InvoicePullRequest.t() | map], user: Project.t() | Organization.t() | nil) ::
+  @spec create([InvoicePullRequest.t() | map], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [InvoicePullRequest.t()]} | {:error, [Error.t()]}
   def create(requests, options \\ []) do
     Rest.post(resource(), requests, options)
@@ -72,7 +73,7 @@ defmodule StarkBank.InvoicePullRequest do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!([InvoicePullRequest.t() | map], user: Project.t() | Organization.t() | nil) ::
+  @spec create!([InvoicePullRequest.t() | map], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           [InvoicePullRequest.t()]
   def create!(requests, options \\ []) do
     Rest.post!(resource(), requests, options)
@@ -85,12 +86,12 @@ defmodule StarkBank.InvoicePullRequest do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - InvoicePullRequest struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, InvoicePullRequest.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -99,7 +100,7 @@ defmodule StarkBank.InvoicePullRequest do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: InvoicePullRequest.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: InvoicePullRequest.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -117,7 +118,7 @@ defmodule StarkBank.InvoicePullRequest do
     - `:external_ids` [list of strings, default nil]: list of external_ids to filter retrieved structs. ex: ["my-external-id-1", "my-external-id-2"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of InvoicePullRequest structs with updated attributes
@@ -132,7 +133,7 @@ defmodule StarkBank.InvoicePullRequest do
           external_ids: [binary],
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [InvoicePullRequest.t()]}}
            | {:error, [Error.t()]}
@@ -157,7 +158,7 @@ defmodule StarkBank.InvoicePullRequest do
           external_ids: [binary],
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [InvoicePullRequest.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -179,7 +180,7 @@ defmodule StarkBank.InvoicePullRequest do
     - `:external_ids` [list of strings, default nil]: list of external_ids to filter retrieved structs. ex: ["my-external-id-1", "my-external-id-2"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:ids` [list of strings, default nil]: list of ids to filter retrieved structs. ex: ["5656565656565656", "4545454545454545"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of InvoicePullRequest structs with updated attributes and cursor to retrieve the next page of InvoicePullRequest objects
@@ -195,7 +196,7 @@ defmodule StarkBank.InvoicePullRequest do
           external_ids: [binary],
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {:ok, {binary, [InvoicePullRequest.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -216,7 +217,7 @@ defmodule StarkBank.InvoicePullRequest do
           external_ids: [binary],
           tags: [binary],
           ids: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           [InvoicePullRequest.t()]
   def page!(options \\ []) do
@@ -230,12 +231,12 @@ defmodule StarkBank.InvoicePullRequest do
     - `id` [string]: InvoicePullRequest unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - canceled InvoicePullRequest struct
   """
-  @spec cancel(binary, user: Project.t() | Organization.t() | nil) ::
+  @spec cancel(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, InvoicePullRequest.t()} | {:error, [%Error{}]}
   def cancel(id, options \\ []) do
     Rest.delete_id(resource(), id, options)
@@ -244,7 +245,7 @@ defmodule StarkBank.InvoicePullRequest do
   @doc """
   Same as cancel(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec cancel!(binary, user: Project.t() | Organization.t() | nil) :: InvoicePullRequest.t()
+  @spec cancel!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: InvoicePullRequest.t()
   def cancel!(id, options \\ []) do
     Rest.delete_id!(resource(), id, options)
   end

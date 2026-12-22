@@ -3,6 +3,7 @@ defmodule StarkBank.BoletoCustomer do
   alias StarkBank.Utils.Rest
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
 
   @moduledoc """
@@ -40,12 +41,12 @@ defmodule StarkBank.BoletoCustomer do
     - `id` [string]: struct unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - BoletoCustomer struct with updated attributes
   """
-  @spec get(binary, user: Project.t() | Organization.t() | nil) :: {:ok, BoletoCustomer.t()} | {:error, [%Error{}]}
+  @spec get(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, BoletoCustomer.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
   end
@@ -53,7 +54,7 @@ defmodule StarkBank.BoletoCustomer do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, user: Project.t() | Organization.t() | nil) :: BoletoCustomer.t()
+  @spec get!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: BoletoCustomer.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -65,7 +66,7 @@ defmodule StarkBank.BoletoCustomer do
     - `:limit` [integer, default nil]: maximum number of structs to be retrieved. Unlimited if nil. ex: 35
     - `:tax_id` [string, default nil]: filter for the customer tax ID. ex: "012.345.678-90"
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of BoletoCustomer structs with updated attributes
@@ -74,7 +75,7 @@ defmodule StarkBank.BoletoCustomer do
           limit: integer,
           tax_id: binary,
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [BoletoCustomer.t()]}}
            | {:error, [Error.t()]}
@@ -93,7 +94,7 @@ defmodule StarkBank.BoletoCustomer do
           limit: integer,
           tax_id: binary,
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [BoletoCustomer.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -109,7 +110,7 @@ defmodule StarkBank.BoletoCustomer do
     - `:limit` [integer, default nil]: maximum number of structs to be retrieved, from 1 to 100. ex: 35
     - `:tax_id` [string, default nil]: filter for the customer tax ID. ex: "012.345.678-90"
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of BoletoCustomer structs with updated attributes and cursor to retrieve the next page of BoletoCustomer objects
@@ -119,7 +120,7 @@ defmodule StarkBank.BoletoCustomer do
           limit: integer,
           tax_id: binary,
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {:ok, {binary, [BoletoCustomer.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -134,7 +135,7 @@ defmodule StarkBank.BoletoCustomer do
           limit: integer,
           tax_id: binary,
           tags: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           {binary, [BoletoCustomer.t()]}
   def page!(options \\ []) do

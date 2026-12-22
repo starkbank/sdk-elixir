@@ -4,6 +4,7 @@ defmodule StarkBank.CorporateHolder do
   alias StarkBank.Utils.Check
   alias StarkBank.User.Project
   alias StarkBank.User.Organization
+  alias StarkBank.ApiClient
   alias StarkBank.Error
   alias StarkBank.CorporateRule
   alias StarkBank.CorporateHolder.Permission
@@ -55,12 +56,12 @@ defmodule StarkBank.CorporateHolder do
     - `holders` [list of CorporateHolder structs]: list of CorporateHolder structs to be created in the API
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of CorporateHolder structs with updated attributes
   """
-  @spec create([CorporateHolder.t() | map()], user: Project.t() | Organization.t() | nil) ::
+  @spec create([CorporateHolder.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, [CorporateHolder.t()]} | {:error, [Error.t()]}
   def create(holders, options \\ []) do
     Rest.post(
@@ -73,7 +74,7 @@ defmodule StarkBank.CorporateHolder do
   @doc """
   Same as create(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec create!([CorporateHolder.t() | map()], user: Project.t() | Organization.t() | nil) :: any
+  @spec create!([CorporateHolder.t() | map()], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: any
   def create!(holders, options \\ []) do
     Rest.post!(
       resource(),
@@ -90,12 +91,12 @@ defmodule StarkBank.CorporateHolder do
 
   ## Options:
     - `:expand` [list of strings, default nil]: fields to expand information. Options: ["rules"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - CorporateHolder struct with updated attributes
   """
-  @spec get(binary, expand: [binary], user: Project.t() | Organization.t() | nil) ::
+  @spec get(binary, expand: [binary], user: Project.t() | Organization.t() | ApiClient.t() | nil) ::
           {:ok, CorporateHolder.t()} | {:error, [%Error{}]}
   def get(id, options \\ []) do
     Rest.get_id(resource(), id, options)
@@ -104,7 +105,7 @@ defmodule StarkBank.CorporateHolder do
   @doc """
   Same as get(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec get!(binary, expand: [binary], user: Project.t() | Organization.t() | nil) :: CorporateHolder.t()
+  @spec get!(binary, expand: [binary], user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CorporateHolder.t()
   def get!(id, options \\ []) do
     Rest.get_id!(resource(), id, options)
   end
@@ -120,7 +121,7 @@ defmodule StarkBank.CorporateHolder do
     - `:status` [list of strings, default nil]: filter for status of retrieved structs. ex: ["active", "blocked", "canceled"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:expand` [list of strings, default nil]: fields to expand information. Options: ["rules"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - stream of CorporateHolder structs with updated attributes
@@ -133,7 +134,7 @@ defmodule StarkBank.CorporateHolder do
           status: [binary],
           tags: [binary],
           expand: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, {:ok, [CorporateHolder.t()]}}
            | {:error, [Error.t()]}
@@ -156,7 +157,7 @@ defmodule StarkBank.CorporateHolder do
           status: [binary],
           tags: [binary],
           expand: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
         ) ::
           ({:cont, [CorporateHolder.t()]} | {:halt, any} | {:suspend, any}, any -> any)
   def query!(options \\ []) do
@@ -176,7 +177,7 @@ defmodule StarkBank.CorporateHolder do
     - `:status` [list of strings, default nil]: filter for status of retrieved structs. ex: ["active", "blocked", "canceled"]
     - `:tags` [list of strings, default nil]: tags to filter retrieved structs. ex: ["tony", "stark"]
     - `:expand` [list of strings, default nil]: fields to expand information. Options: ["rules"]
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - list of CorporateHolder structs with updated attributes and cursor to retrieve the next page of CorporateHolder objects
@@ -190,7 +191,7 @@ defmodule StarkBank.CorporateHolder do
           status: [binary],
           tags: [binary],
           expand: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             {:ok, {binary, [CorporateHolder.t()]}} | {:error, [%Error{}]}
   def page(options \\ []) do
@@ -209,7 +210,7 @@ defmodule StarkBank.CorporateHolder do
           status: [binary],
           tags: [binary],
           expand: [binary],
-          user: Project.t() | Organization.t()
+          user: Project.t() | Organization.t() | ApiClient.t()
           ) ::
             [CorporateHolder.t()]
   def page!(options \\ []) do
@@ -229,7 +230,7 @@ defmodule StarkBank.CorporateHolder do
     - `:name` [string, default nil]: card holder name.
     - `:rules` [list of maps, default nil]: list of maps with "amount", "currencyCode", "id", "interval" and "name" keys, describing the CorporateRules to be updated.
     - `:tags` [list of strings, default nil]: list of strings for tagging.
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - target CorporateHolder with updated attributes
@@ -241,7 +242,7 @@ defmodule StarkBank.CorporateHolder do
           name: binary,
           rules: [map],
           tags: [binary],
-          user: Project.t() | Organization.t() | nil
+          user: Project.t() | Organization.t() | ApiClient.t() | nil
         ) :: {:ok, CorporateHolder.t()} | {:error, [%Error{}]}
   def update(id, parameters \\ []) do
     Rest.patch_id(resource(), id, parameters |> Enum.into(%{}))
@@ -257,7 +258,7 @@ defmodule StarkBank.CorporateHolder do
           name: binary,
           rules: [map],
           tags: [binary],
-          user: Project.t() | Organization.t() | nil
+          user: Project.t() | Organization.t() | ApiClient.t() | nil
         ) :: CorporateHolder.t()
   def update!(id, parameters \\ []) do
     Rest.patch_id!(resource(), id, parameters |> Enum.into(%{}))
@@ -270,12 +271,12 @@ defmodule StarkBank.CorporateHolder do
     - `id` [string]: CorporateHolder unique id. ex: "5656565656565656"
 
   ## Options:
-    - `:user` [Organization/Project, default nil]: Organization or Project struct returned from StarkBank.project(). Only necessary if default project or organization has not been set in configs.
+    - `:user` [Organization/Project/ApiClient, default nil]: Organization, Project or ApiClient struct returned from StarkBank.project(). Only necessary if default project, organization or api client has not been set in configs.
 
   ## Return:
     - canceled CorporateHolder struct
   """
-  @spec cancel(binary, user: Project.t() | Organization.t() | nil) :: {:ok, CorporateHolder.t()} | {:error, [%Error{}]}
+  @spec cancel(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: {:ok, CorporateHolder.t()} | {:error, [%Error{}]}
   def cancel(id, options \\ []) do
     Rest.delete_id(resource(), id, options)
   end
@@ -283,7 +284,7 @@ defmodule StarkBank.CorporateHolder do
   @doc """
   Same as cancel(), but it will unwrap the error tuple and raise in case of errors.
   """
-  @spec cancel!(binary, user: Project.t() | Organization.t() | nil) :: CorporateHolder.t()
+  @spec cancel!(binary, user: Project.t() | Organization.t() | ApiClient.t() | nil) :: CorporateHolder.t()
   def cancel!(id, options \\ []) do
     Rest.delete_id!(resource(), id, options)
   end
